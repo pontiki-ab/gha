@@ -1,0 +1,80 @@
+# Publishes an npm library on every merge to the default branch that carries major, minor or patch.
+# semver-release.yaml picks the version. This workflow publishes first and tags last, so a failed
+# publish leaves no tag.
+name: npm release (reusable)
+
+on:
+  workflow_call:
+
+jobs:
+  version:
+    permissions:
+      contents: write  # semver-release declares it, and a nested job cannot get more than this job grants
+    uses: yama6a/gha/.github/workflows/semver-release.yaml@v2
+    with:
+      tag-prefix: v
+      create-release: false
+
+  publish:
+    name: publish
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: write  # create the tag and the GitHub release
+      id-token: write  # npm trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false  # a poisoned cache would run in a job that can publish
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Set the version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      # A rerun after a failed release step finds the version on the registry and only tags.
+      - name: Publish
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          name=$(node -p 'require("./package.json").name')
+          if [ -n "$(npm view "${name}@${VERSION}" version 2> /dev/null)" ]; then
+            echo "${name}@${VERSION} is on the registry already"
+            exit 0
+          fi
+          npm publish --access public --provenance
+
+      # After the publish, so npm never packs the shared actions into the package.
+      - name: Check out the shared actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .gha
+          sparse-checkout: |
+            .github/actions/gh-release
+            scripts/retry.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Tag and release
+        uses: ./.gha/.github/actions/gh-release
+        with:
+          tag: ${{ needs.version.outputs.tag }}
+          target: ${{ github.sha }}
+          generate-notes: 'true'

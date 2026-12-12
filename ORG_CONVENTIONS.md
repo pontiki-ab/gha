@@ -71,7 +71,8 @@ them report on a PR, so the PR sits pending forever.
 ## Releases
 
 - every semver repo releases through `semver-release.yaml@v2` on each merge to the default branch:
-  a Go library, a PHP library and a Helm-chart repo alike. No repo copies the version logic.
+  a Go library, a PHP library and a Helm-chart repo alike. An npm library calls it through
+  `npm-release.yaml@v2`. No repo copies the version logic.
 - one label vocabulary: every PR carries exactly one of `major`, `minor`, `patch`, `skip-release`.
   The strongest label among the PRs merged since the last tag sets the bump.
 - the PR workflow runs `actions/release-label`, required as `release label`, which enforces the
@@ -162,6 +163,8 @@ them report on a PR, so the PR sits pending forever.
 - The e2e job runs on the node job's build. The node job passes `upload-build`, and the e2e job
   has `needs: node`.
 - serving image and framework are per project.
+- React code that more than one frontend uses lives in `@yama6a/reactkit`, from the repo
+  yama6a/reactkit. It releases through `npm-release.yaml@v2`.
 
 ## Shell
 
