@@ -26,6 +26,7 @@ php-glyph-ocr               | main   |
 pi5-k8s-sample-app          | main   |
 pontiki-website             | main   |
 praxis                      | main   |
+reactkit                    | main   |
 smartctl-exporter-multiarch | main   |
 smm-api                     | main   |
 smm-bench                   | main   |
