@@ -71,7 +71,8 @@ them report on a PR, so the PR sits pending forever.
 ## Releases
 
 - every semver repo releases through `semver-release.yaml@v2` on each merge to the default branch:
-  a Go library, a PHP library and a Helm-chart repo alike. No repo copies the version logic.
+  a Go library, a PHP library and a Helm-chart repo alike. An npm library calls it through
+  `npm-release.yaml@v2`. No repo copies the version logic.
 - one label vocabulary: every PR carries exactly one of `major`, `minor`, `patch`, `skip-release`.
   The strongest label among the PRs merged since the last tag sets the bump.
 - the PR workflow runs `actions/release-label`, required as `release label`, which enforces the

@@ -338,7 +338,7 @@ the image's GHCR package, under the tag `buildcache-<os>-<arch>`.
 ### `semver-release.yaml`
 
 Semver tag and GitHub release on every merge to the default branch, for every semver repo: Go
-library, PHP library and Helm-chart repo. The notes come from `gh release create --generate-notes`.
+library, PHP library and Helm-chart repo. An npm library calls it through `npm-release.yaml` below. The notes come from `gh release create --generate-notes`.
 The bump comes from the labels of every PR merged since the last release tag: `major`, `minor`,
 `patch`, and the strongest one wins. `skip-release` or no label releases nothing, unless another PR
 in the same range asks for a release. The first release counts up from `0.0.0`. A rerun finds no new
@@ -394,6 +394,60 @@ jobs:
 
 The labels come from the PR, so every PR carries exactly one of them. The `actions/release-label`
 check enforces that, and a repo that uses it sets `labels: ["patch"]` in its `renovate.json5`.
+
+### `npm-release.yaml`
+
+Publishes an npm library to npmjs.com on every merge to the default branch. It authenticates
+through npm trusted publishing, so no npm token exists.
+
+- The version comes from `semver-release.yaml` with `tag-prefix: v` and `create-release: false`.
+  So the labels and the bump work as above, and a first `major` gives `v1.0.0`.
+- When a release is due, it runs `npm ci`, `npm run build`, `npm version <version>` without a git
+  tag, and `npm publish --access public --provenance`.
+- Then `actions/gh-release` creates the tag and the GitHub release with generated notes. A failed
+  publish leaves no tag.
+- A rerun finds the version on the registry, skips the publish and only tags.
+- Node comes from `.nvmrc`. npm 11.5.1 or later is needed, and Node 26 ships it.
+
+The caller has no inputs. It grants both permissions, because a reusable job gets only what the
+caller grants:
+
+```yaml
+# .github/workflows/release.yaml
+name: release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write  # create the tag and the GitHub release
+  id-token: write  # npm trusted publishing
+
+jobs:
+  release:
+    uses: yama6a/gha/.github/workflows/npm-release.yaml@v2
+```
+
+The trusted publisher on npmjs.com, under the package's Settings:
+
+| field | value |
+|---|---|
+| Organization or user | `yama6a` |
+| Repository | the repo name, such as `reactkit` |
+| Workflow filename | the caller's file name, `release.yaml` above. npm checks the workflow that starts the run, not `npm-release.yaml` |
+| Environment name | empty |
+| Allowed actions | `npm publish`. A new trusted publisher allows only `npm stage publish` until you select it |
+
+- npm adds a trusted publisher only to a package that exists. Publish `0.0.0` by hand once, then
+  add the trusted publisher.
+- A new trusted publisher expires unless a publish through it succeeds within 2 days.
+- `repository.url` in `package.json` must name the GitHub repo, such as
+  `git+https://github.com/yama6a/reactkit.git`. npm rejects the publish otherwise.
 
 ### `deploy-gitops.yaml`
 
