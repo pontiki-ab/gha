@@ -801,7 +801,8 @@ docker and helm.
 ### `scripts/repo-settings.sh`
 
 Applies merge, security and branch-protection settings to every repo from the table at the top of
-the script. Needs `jq` and `gh` as a repo admin.
+the script. Needs `jq` and `gh` as a repo admin. A repo in the table that does not exist yet gets
+the line `missing, skipped` in every mode, and the script goes on.
 
 ```bash
 scripts/repo-settings.sh --dry-run   # print every call

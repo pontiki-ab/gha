@@ -148,6 +148,16 @@ protection_json() {
   }' "$@"
 }
 
+# Only a 404 counts as missing, and any other error fails later at the first call. GitHub also
+# answers 404 for a private repo the login cannot see.
+repo_missing() {
+  local out
+  if out=$(gh api "repos/$OWNER/$1" --silent 2>&1); then
+    return 1
+  fi
+  [[ $out == *'(HTTP 404)'* ]]
+}
+
 main_ruleset_ids() {
   local out
   # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
@@ -327,6 +337,12 @@ while IFS='|' read -r repo branch merge vis contexts; do
   merge=$(trim "$merge")
   vis=$(trim "$vis")
   split_contexts "$contexts"
+
+  # The table may list a repo before it is created. The first run after its creation applies it.
+  if repo_missing "$repo"; then
+    printf '%-28s missing, skipped\n' "$repo"
+    continue
+  fi
 
   if [[ $MODE == verify ]]; then
     verify_repo "$repo" "$branch" "$merge" "$vis" || failed=1
