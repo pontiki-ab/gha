@@ -163,6 +163,8 @@ them report on a PR, so the PR sits pending forever.
 - The e2e job runs on the node job's build. The node job passes `upload-build`, and the e2e job
   has `needs: node`.
 - serving image and framework are per project.
+- React code that more than one frontend uses lives in `@yama6a/reactkit`, from the repo
+  yama6a/reactkit. It releases through `npm-release.yaml@v2`.
 
 ## Shell
 

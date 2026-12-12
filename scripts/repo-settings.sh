@@ -28,6 +28,7 @@ pgsandbox                   | main   | false | public  | release label,go / go
 pi5-k8s-sample-app          | main   | false | public  | go / go
 pontiki-website             | main   | false | private | node / node,links
 praxis                      | main   | false | private | node / node
+reactkit                    | main   | false | public  | release label,node / node
 smm-api                     | main   | false | private | go / go
 smm-bench                   | main   | false | private | go / go,node / node
 smm-fe                      | main   | false | private | node / node
