@@ -36,7 +36,7 @@ for id in $unfixed; do
     def sym: [
         (.package | split("/")
           | if (.[-1] | test("^v[0-9]+$")) and (length > 1) then .[-2] else .[-1] end),
-        (.receiver | ltrimstr("*")),
+        (.receiver // "" | ltrimstr("*")),
         .function
       ] | map(select(. != null and . != "")) | join(".");
     first(.[] | select(.osv.id == $id) | .osv) as $o
