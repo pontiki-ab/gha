@@ -43,7 +43,10 @@
       "matchManagers": ["nvm", "dockerfile"],
       "matchUpdateTypes": ["major"],
       "matchPackageNames": ["node", "/^(docker\\.io/)?(library/)?node$/"],
-      "groupName": "node"
+      "groupName": "node",
+      "prBodyNotes": [
+        "Also bump the `gcr.io/distroless/nodejsNN-debianNN` runtime image in the Dockerfile to the same Node major in this PR."
+      ]
     },
     {
       // @vitejs/plugin-react peers an exact vite major.
