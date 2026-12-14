@@ -120,8 +120,8 @@ jobs:
           path: ${{ inputs.upload-build }}
           retention-days: 1
 
-      # Last, and fetched again, because the validation pins Node 24 on PATH for every later step.
-      # Earlier, it would make Audit and Build run on Node 24 instead of the repo's .nvmrc version.
+      # Last, and fetched again, because the validation pins its own Node on PATH for every later step.
+      # Earlier, Audit and Build would run on that Node instead of the repo's .nvmrc version.
       - name: Fetch the Renovate config validation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

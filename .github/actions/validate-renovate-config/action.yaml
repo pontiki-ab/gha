@@ -83,7 +83,7 @@ runs:
       if: steps.filter.outcome == 'skipped' || steps.filter.outputs.config == 'true'
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
       with:
-        node-version: 24  # renovate's engines field wants ^24; the runner image default moves under us otherwise
+        node-version: 26  # a major that renovate's engines field accepts. The runner's default Node moves.
 
     - name: Validate renovate config
       if: steps.filter.outcome == 'skipped' || steps.filter.outputs.config == 'true'
