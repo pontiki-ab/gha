@@ -27,14 +27,13 @@ pi5-k8s-sample-app          | main   |
 pontiki-website             | main   |
 praxis                      | main   |
 reactkit                    | main   |
-smartctl-exporter-multiarch | main   |
 smm-api                     | main   |
 smm-fe                      | main   |
 sparfyren-admin-fe          | main   |
 sparfyren-api               | main   |
 sparfyren-fe                | main   |
-subtitle-toolbox            | master |
 subtitle-toolbox-go         | main   |
+subtitle-toolbox-php        | master |
 tagesschau-reader           | main   |
 talos-raspberry-pi5         | main   |
 talos-raspberry-pi5-cluster | main   |
