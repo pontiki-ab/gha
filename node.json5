@@ -43,7 +43,7 @@
       "matchPackageNames": [
         "node",
         "/^(docker\\.io/)?(library/)?node$/",
-        "gcr.io/distroless/nodejs24-debian12"
+        "/^gcr\\.io/distroless/nodejs\\d+-debian\\d+$/"
       ],
       "groupName": "node"
     },
