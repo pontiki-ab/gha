@@ -30,7 +30,6 @@ pontiki-website             | main   | false | private | node / node,links
 praxis                      | main   | false | private | node / node
 reactkit                    | main   | false | public  | release label,node / node
 smm-api                     | main   | false | private | go / go
-smm-bench                   | main   | false | private | go / go,node / node
 smm-fe                      | main   | false | private | node / node
 sparfyren-admin-fe          | main   | false | private | node / node
 sparfyren-api               | main   | false | private | go / go
