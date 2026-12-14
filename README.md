@@ -143,7 +143,7 @@ CI agree.
 `npm ci`, then the scripts `generate` (followed by `git diff --exit-code`), `lint`,
 `format:check`, `typecheck`, `test`, then `actions/workflow-security`,
 `npm audit --audit-level=high`, `build`, then `actions/validate-renovate-config`. It runs last
-because it pins Node 24 on PATH. Node version from `.nvmrc`. Every script must exist;
+because it pins its own Node on PATH. Node version from `.nvmrc`. Every script must exist;
 `"exit 0"` where a project has nothing to do.
 
 The audit runs through `scripts/npm-audit.sh`. It fails on the same findings as
