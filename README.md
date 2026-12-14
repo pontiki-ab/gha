@@ -4,6 +4,26 @@ Shared GitHub Actions workflows, composite actions and Renovate presets for yama
 Pin every `uses:` to `@v2`. How the repos themselves are set up is in
 [ORG_CONVENTIONS.md](ORG_CONVENTIONS.md).
 
+## Versions
+
+Every merge to main moves the `v2` tag through `move-v2.yaml`. Each caller gets the change on its
+next run.
+
+A change that breaks a caller starts the next major, `v3`. A change breaks a caller when it:
+
+- removes or renames an input, secret, output, workflow, action, script or preset
+- adds a required input
+- changes a default that a caller relies on
+
+No code in gha keeps an old name or shape working only for old callers. Such code stays forever,
+because nothing forces the callers off it. Put the breaking change in the next major instead:
+
+1. Freeze `v2` at its last commit.
+2. Let the tag workflow move `v3` instead.
+3. Move every repo to `@v3` in the same round.
+
+Do not start a major for a change that breaks nothing.
+
 ## Reusable workflows
 
 Required-check names follow one rule: the caller's job id is the workflow's short name, the
