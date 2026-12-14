@@ -29,9 +29,6 @@ jobs:
     timeout-minutes: 10  # it waits at most 2 minutes for the target's CI, so this is just a hang guard
     permissions: {}  # nothing from the caller repo is needed; DEPLOY_TOKEN carries the rights
     env:
-      # Not GITHUB_TOKEN: it cannot reach another repo at all, and a PR opened with it gets no CI
-      # run, so the merge below would never be armed.
-      GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
       IMAGE: ghcr.io/${{ github.repository }}
       TAG: ${{ inputs.tag }}
       TARGET: ${{ inputs.target-repo }}
@@ -51,6 +48,10 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Bump the image tag in the GitOps repo
+        env:
+          # Not GITHUB_TOKEN: it cannot reach another repo at all, and a PR opened with it gets no CI
+          # run, so the merge below would never be armed.
+          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: |
           set -euo pipefail
           source .gha/scripts/retry.sh
