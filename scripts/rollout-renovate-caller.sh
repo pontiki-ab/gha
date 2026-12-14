@@ -29,7 +29,6 @@ praxis                      | main   |
 reactkit                    | main   |
 smartctl-exporter-multiarch | main   |
 smm-api                     | main   |
-smm-bench                   | main   |
 smm-fe                      | main   |
 sparfyren-admin-fe          | main   |
 sparfyren-api               | main   |
