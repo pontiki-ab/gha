@@ -43,6 +43,7 @@ OWNER=yama6a
 MODE=apply
 FILE=.github/workflows/renovate.yaml
 HEAD_BRANCH=renovate-caller
+TITLE='Sync the Renovate workflow with the gha template'
 TEMPLATE=$(dirname "$0")/../templates/renovate.yaml
 
 usage() {
@@ -103,8 +104,8 @@ apply_repo() {
     printf '%s\n' "$rendered"
     show api -X DELETE "repos/$OWNER/$repo/git/refs/heads/$HEAD_BRANCH"
     show api -X POST "repos/$OWNER/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=<$branch>"
-    show api -X PUT "repos/$OWNER/$repo/contents/$FILE" -f "branch=$HEAD_BRANCH" -f 'message=Move to one Renovate run and grant copilot-requests' -f 'content=<base64>' -f 'sha=<current>'
-    show pr create --repo "$OWNER/$repo" --base "$branch" --head "$HEAD_BRANCH" --title 'Move to one Renovate run and grant copilot-requests' --body ''
+    show api -X PUT "repos/$OWNER/$repo/contents/$FILE" -f "branch=$HEAD_BRANCH" -f "message=$TITLE" -f 'content=<base64>' -f 'sha=<current>'
+    show pr create --repo "$OWNER/$repo" --base "$branch" --head "$HEAD_BRANCH" --title "$TITLE" --body ''
     show pr merge --repo "$OWNER/$repo" "$HEAD_BRANCH" --squash --auto
     return 0
   fi
@@ -114,11 +115,11 @@ apply_repo() {
   file_sha=$(gh api "repos/$OWNER/$repo/contents/$FILE?ref=$branch" --jq '.sha')
   gh api -X PUT "repos/$OWNER/$repo/contents/$FILE" \
     -f "branch=$HEAD_BRANCH" \
-    -f 'message=Move to one Renovate run and grant copilot-requests' \
+    -f "message=$TITLE" \
     -f "content=$(printf '%s\n' "$rendered" | base64 | tr -d '\n')" \
     -f "sha=$file_sha" > /dev/null
   gh pr create --repo "$OWNER/$repo" --base "$branch" --head "$HEAD_BRANCH" \
-    --title 'Move to one Renovate run and grant copilot-requests' --body ''
+    --title "$TITLE" --body ''
   gh pr merge --repo "$OWNER/$repo" "$HEAD_BRANCH" --squash --auto
 }
 
