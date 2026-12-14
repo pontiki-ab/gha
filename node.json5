@@ -37,14 +37,12 @@
     {
       // The runtime that builds the app and the runtime that runs the image have to be the same
       // major, so a PR that moves only one of them is a bug waiting to happen.
+      // A distroless runner such as gcr.io/distroless/nodejs24-debian13 carries the major in its
+      // name, and Renovate only moves its digest. Rename it by hand in the same PR.
       "description": "bump the CI node and the image node in one PR",
       "matchManagers": ["nvm", "dockerfile"],
       "matchUpdateTypes": ["major"],
-      "matchPackageNames": [
-        "node",
-        "/^(docker\\.io/)?(library/)?node$/",
-        "gcr.io/distroless/nodejs24-debian12"
-      ],
+      "matchPackageNames": ["node", "/^(docker\\.io/)?(library/)?node$/"],
       "groupName": "node"
     },
     {
