@@ -6,9 +6,6 @@ on:
       dockerfile:
         type: string
         default: Dockerfile
-      context:
-        type: string
-        default: .
       platforms:
         type: string
         default: linux/amd64,linux/arm64
@@ -202,7 +199,6 @@ jobs:
       - name: Build and push the release tags
         uses: ./.gha/.github/actions/docker-build
         with:
-          context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           platforms: ${{ inputs.platforms }}  # a multi-platform value pushes a manifest list, one image per arch
           build-args: ${{ steps.version.outputs.build-args }}

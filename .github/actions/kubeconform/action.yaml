@@ -1,10 +1,6 @@
 name: Kubeconform
 description: Installs a pinned kubeconform and, when given paths, validates them against it.
 inputs:
-  version:
-    description: kubeconform release tag
-    required: false
-    default: v0.6.7
   paths:
     description: >-
       Files or globs to validate. Empty installs the binary and exports KUBECONFORM_ARGS
@@ -35,7 +31,7 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         RETRY_SH: ${{ github.action_path }}/../../../scripts/retry.sh
-        VERSION: ${{ inputs.version }}
+        VERSION: v0.6.7
       run: |
         set -euo pipefail
         source "$RETRY_SH"

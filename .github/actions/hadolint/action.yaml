@@ -1,7 +1,7 @@
 name: Hadolint
 description: >-
-  Runs a pinned hadolint over a repo's Dockerfiles, against the repo's own .hadolint.yaml
-  when it has one and the shared config in this repo otherwise.
+  Runs a pinned hadolint over a repo's Dockerfiles, against the shared .hadolint.yaml in
+  this repo.
 inputs:
   dockerfiles:
     description: >-
@@ -48,7 +48,6 @@ runs:
         SHARED_CONFIG: ${{ github.action_path }}/../../../.hadolint.yaml
       run: |
         set -euo pipefail
-        if [ -f .hadolint.yaml ]; then config=.hadolint.yaml; else config="$SHARED_CONFIG"; fi
         if [ -n "$DOCKERFILES" ]; then
           # the input is a whitespace-separated list of paths and globs, so it has to split
           # shellcheck disable=SC2206
@@ -63,5 +62,4 @@ runs:
           echo "no Dockerfiles found"
           exit 0
         fi
-        echo "config: $config"
-        hadolint --config "$config" "${files[@]}"
+        hadolint --config "$SHARED_CONFIG" "${files[@]}"

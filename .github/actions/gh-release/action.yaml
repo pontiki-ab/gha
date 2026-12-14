@@ -10,10 +10,6 @@ inputs:
   target:
     description: Commit SHA or branch the tag points at
     required: true
-  title:
-    description: Release title; empty uses the tag
-    required: false
-    default: ''
   notes:
     description: Release notes; with generate-notes they come before the generated ones
     required: false
@@ -26,25 +22,16 @@ inputs:
     description: Files to attach, one path per line
     required: false
     default: ''
-  repo:
-    description: OWNER/REPO of the release; empty uses the repo the workflow runs in
-    required: false
-    default: ''
-  token:
-    description: Token with contents write on the repo
-    required: false
-    default: ${{ github.token }}
 runs:
   using: composite
   steps:
     - name: gh release create
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.token }}
-        GH_REPO: ${{ inputs.repo || github.repository }}
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
         TAG: ${{ inputs.tag }}
         TARGET: ${{ inputs.target }}
-        TITLE: ${{ inputs.title }}
         NOTES: ${{ inputs.notes }}
         GENERATE_NOTES: ${{ inputs.generate-notes }}
         FILES: ${{ inputs.files }}

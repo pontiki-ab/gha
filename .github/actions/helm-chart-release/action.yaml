@@ -9,16 +9,12 @@ inputs:
   version:
     description: Release version, for example v1.2.3. The chart version drops a leading v, appVersion keeps it
     required: true
-  helm-version:
-    description: helm release tag
-    required: false
-    default: v4.3.0
 runs:
   using: composite
   steps:
     - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       with:
-        version: ${{ inputs.helm-version }}
+        version: v4.3.0
 
     - name: helm package and push
       shell: bash

@@ -132,8 +132,8 @@ response that leaves `listRates` out of `required` fails, because the key must g
 - A schema that only request bodies use is not checked, because a request may leave keys out.
 - `make openapi-required` in `templates/Makefile.go` runs the same script. An API adds it to `ci`.
 
-The caller must not carry a `.golangci.yaml`; the workflow fails if it finds one. Repo-specific
-additions go in `.golangci.local.yaml`, merged on top with
+go-ci lints with this repo's `.golangci.yaml` and ignores a `.golangci.yaml` in the caller.
+Repo-specific additions go in `.golangci.local.yaml`, merged on top with
 `yq eval-all '. as $item ireduce ({}; . *+ $item)'` (`*+` appends to lists, so the local file
 holds only its additions). `templates/Makefile.go` runs the same merge locally so `make lint` and
 CI agree.
@@ -172,7 +172,6 @@ jobs:
 | `working-directory` | `.` |
 | `build-env` | none; newline `KEY=VALUE`, exported for the build step only |
 | `upload-build` | none; upload-artifact paths, relative to the repo root. When set, the build output goes up as artifact `node-build` for `playwright-e2e.yaml` |
-| `runner` | `ubuntu-24.04-arm` |
 
 The caller runs `node-ci` on `pull_request` only. `node-ci` does not cache the npm store, because
 a restore saves under 5 s of `npm ci`.
@@ -180,7 +179,7 @@ a restore saves under 5 s of `npm ci`.
 ### `php-ci.yaml`
 
 One job per PHP version: `composer validate --strict`, `composer install`, `composer audit`, then
-each composer script in `composer-scripts`. The first version in `php-versions` also runs
+`composer run-script test`. The first version in `php-versions` also runs
 `actions/validate-renovate-config`. The job `php` passes only when every version passed.
 It is the required check, `php / php`. The per-version jobs are not required, so the version list
 can change freely.
@@ -192,17 +191,12 @@ jobs:
     # with:
     #   php-versions: '["8.4", "8.5"]'
     #   extensions: gd, imagick
-    #   composer-scripts: |
-    #     lint
-    #     test
 ```
 
 | input | default |
 |---|---|
 | `php-versions` | `["8.3", "8.4", "8.5", "8.6"]`; a JSON array |
 | `extensions` | none; comma-separated, passed to `shivammathur/setup-php` |
-| `composer-scripts` | `test`; one script per line, run in order |
-| `runner` | `ubuntu-26.04-arm` |
 
 ### `playwright-e2e.yaml`
 
@@ -232,12 +226,12 @@ jobs:
 |---|---|
 | `shards` | `[1, 2]`; a JSON array, one job per shard |
 | `runner` | `ubuntu-24.04-arm` |
-| `working-directory` | `.` |
-| `build-artifact-paths` | `.next`, `!.next/cache`, `!.next/standalone`; the `upload-build` paths given to node-ci. The first non-`!` line is the download target |
-| `browser` | `chromium` |
+
+Each shard runs in the repo root and downloads `node-build` into `.next`. So the first
+`upload-build` path the caller gives node-ci is `.next`.
 
 It caches neither the npm store nor the browsers. Each restore costs as much as the install it
-replaces. Every shard runs `npm ci` and `npx playwright install <browser> --with-deps`.
+replaces. Every shard runs `npm ci` and `npx playwright install chromium --with-deps`.
 
 ### `docker-build-release.yaml`
 
@@ -274,7 +268,6 @@ All four permissions are required; a reusable job gets only what the caller gran
 | input | default |
 |---|---|
 | `dockerfile` | `Dockerfile` |
-| `context` | `.` |
 | `platforms` | `linux/amd64,linux/arm64` |
 | `build-command` | none; runs on the runner before the build, with the tools `toolchain` picks |
 | `toolchain` | `node`; Node from `.nvmrc`. `go` gives Go from `go.mod` and go-ci's caches, read-only |
@@ -325,9 +318,9 @@ COPY dist/linux-${TARGETARCH}/myapp /myapp
 
 ### `docker-build-check.yaml`
 
-The PR check for an image: hadolint, a build for every platform without a push, and an optional
-smoke test against the image built for the runner. It needs only `contents: read`, so a PR caller
-grants nothing more. The context is `docker / docker`.
+The PR check for an image: hadolint, a build for `linux/amd64` and `linux/arm64` without a push,
+and an optional smoke test against the image built for the runner. It needs only
+`contents: read`, so a PR caller grants nothing more. The context is `docker / docker`.
 
 ```yaml
 jobs:
@@ -341,8 +334,6 @@ jobs:
 | input | default |
 |---|---|
 | `dockerfile` | `Dockerfile` |
-| `context` | `.` |
-| `platforms` | `linux/amd64,linux/arm64` |
 | `build-args` | none; newline `KEY=VALUE` |
 | `smoke-test` | none; a shell command, `$IMAGE` names the loaded image |
 
@@ -350,8 +341,8 @@ jobs:
 
 Same result, one native runner per architecture, for a build that cannot run under QEMU. Same
 caller permissions. It passes `VERSION`, `COMMIT` and `BUILD_TIME` as build args, like `docker-build-release.yaml`.
-Inputs: `dockerfile`, `context`, `build-args`, `version`, and `platforms` as a
-JSON array of `{platform, runner}` (default amd64 on `ubuntu-latest`, arm64 on `ubuntu-24.04-arm`).
+It builds `Dockerfile` at the repo root, amd64 on `ubuntu-latest` and arm64 on `ubuntu-24.04-arm`.
+The version is the next integer. Inputs: `build-args` and `registry-cache`.
 Every release also moves `latest`. `registry-cache: true` keeps a layer cache per architecture in
 the image's GHCR package, under the tag `buildcache-<os>-<arch>`.
 
@@ -480,8 +471,7 @@ the target repo.
 |---|---|
 | `tag` | required |
 | `values-path` | required; one path per line bumps several charts in one PR |
-| `target-repo` | `yama6a/offgrid-private` |
-| `target-branch` | `main` |
+| `target-repo` | `yama6a/offgrid-private`; the deploy PR targets its `main` branch |
 
 ### `renovate.yaml`
 
@@ -591,9 +581,9 @@ that cannot use go-ci uses it too, so its lint runs the same version. No inputs.
 
 ### `actions/hadolint`
 
-Pinned hadolint 2.15.1 with this repo's `.hadolint.yaml` unless the repo has its own. Every docker
-workflow already runs it. When the download from GitHub fails three times in about a minute, the
-action skips the lint with a warning, so a GitHub outage does not stop a release. A hadolint
+Pinned hadolint with this repo's `.hadolint.yaml`. A `.hadolint.yaml` in the caller has no effect.
+Every docker workflow already runs it. When the download from GitHub fails three times in about a
+minute, the action skips the lint with a warning, so a GitHub outage does not stop a release. A hadolint
 finding still fails the step.
 
 ```yaml
@@ -627,7 +617,7 @@ config is shared and a repo cannot override it.
 
 ### `actions/kubeconform`
 
-Pinned kubeconform. With `paths` it validates them; without, it only installs and exports the
+Pinned kubeconform v0.6.7. With `paths` it validates them; without, it only installs and exports the
 resolved flags as `KUBECONFORM_ARGS` for a caller that pipes rendered YAML in.
 
 ```yaml
@@ -638,7 +628,6 @@ resolved flags as `KUBECONFORM_ARGS` for a caller that pipes rendered YAML in.
 
 | input | default |
 |---|---|
-| `version` | `v0.6.7` |
 | `paths` | none; paths and globs, separated by whitespace |
 | `strict` | `true` |
 | `ignore-missing-schemas` | `true` |
@@ -648,7 +637,9 @@ resolved flags as `KUBECONFORM_ARGS` for a caller that pipes rendered YAML in.
 ### `actions/helm-chart-checks`
 
 Per chart: dependency build, `helm lint`, `helm unittest` when `tests/` exists, `helm template`
-piped to kubeconform, optional schema and README drift checks.
+piped to kubeconform, and an optional `values.schema.json` drift check. `helm template` runs
+with `--api-versions monitoring.coreos.com/v1`, so templates gated on the prometheus-operator
+CRDs render too.
 
 ```yaml
 - uses: yama6a/gha/.github/actions/helm-chart-checks@v2
@@ -664,10 +655,8 @@ piped to kubeconform, optional schema and README drift checks.
 |---|---|
 | `charts` | required; one per line |
 | `helm-version` | `v4.3.0` |
-| `api-versions` | `monitoring.coreos.com/v1` |
 | `values` | none; `<chart>=<values file>` lines, for charts that `fail` without values |
 | `schema` | `off`; `check` regenerates `values.schema.json` and fails on drift |
-| `docs` | `off`; `check` regenerates the README with helm-docs and fails on drift |
 
 ### `actions/helm-chart-release`
 
@@ -725,7 +714,6 @@ jobs:
 |---|---|
 | `chart` | required; the chart directory |
 | `version` | required; the release version, for example `v1.2.3` |
-| `helm-version` | `v4.3.0` |
 
 ### `actions/docker-build`
 
@@ -762,6 +750,7 @@ of `docker/build-push-action` do not exist here.
 can leave a draft or even the finished release behind. Before each retry the action deletes the
 drafts with the same title and target that did not exist before the first try. When the release
 exists after all, it uploads only the missing files. The shared release workflows create their releases through it.
+The release goes to the repo the workflow runs in, with `github.token` and the tag as its title.
 
 ```yaml
 - uses: yama6a/gha/.github/actions/gh-release@v2
@@ -777,12 +766,9 @@ exists after all, it uploads only the missing files. The shared release workflow
 |---|---|
 | `tag` | required |
 | `target` | required; a commit SHA or branch |
-| `title` | the tag |
 | `notes` | none; with `generate-notes` they come first |
 | `generate-notes` | `false` |
 | `files` | none; one path per line |
-| `repo` | the repo the workflow runs in |
-| `token` | `github.token` |
 
 ### `actions/release-label`
 

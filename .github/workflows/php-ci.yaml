@@ -11,18 +11,11 @@ on:
         description: PHP extensions for shivammathur/setup-php, comma-separated
         type: string
         default: ''
-      composer-scripts:
-        description: Composer scripts to run after the audit, one per line, in order
-        type: string
-        default: test
-      runner:
-        type: string
-        default: ubuntu-26.04-arm
 
 jobs:
   test:
     name: test (php ${{ matrix.php }})
-    runs-on: ${{ inputs.runner }}
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -76,17 +69,8 @@ jobs:
         if: matrix.php == fromJSON(inputs.php-versions)[0]
         uses: ./.gha/.github/actions/validate-renovate-config
 
-      - name: Run the composer scripts
-        env:
-          SCRIPTS: ${{ inputs.composer-scripts }}
-        run: |
-          set -euo pipefail
-          while IFS= read -r script; do
-            [ -n "$script" ] || continue
-            echo "::group::composer run-script $script"
-            composer run-script "$script"
-            echo "::endgroup::"
-          done <<< "$SCRIPTS"
+      - name: Test
+        run: composer run-script test
 
   # A matrix shard cannot be a required check on its own, so branch protection requires this job.
   check:

@@ -8,22 +8,8 @@ name: Docker build and release, native multi-arch (reusable)
 on:
   workflow_call:
     inputs:
-      dockerfile:
-        type: string
-        default: Dockerfile
-      context:
-        type: string
-        default: .
       build-args:
         description: Newline-separated KEY=VALUE pairs, one --build-arg each
-        type: string
-        default: ''
-      platforms:
-        description: JSON array of {platform, runner}, one native runner per architecture
-        type: string
-        default: '[{"platform":"linux/amd64","runner":"ubuntu-latest"},{"platform":"linux/arm64","runner":"ubuntu-24.04-arm"}]'
-      version:
-        description: Release version to use verbatim; empty computes the next integer from the latest release
         type: string
         default: ''
       registry-cache:
@@ -49,6 +35,8 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       build-args: ${{ steps.version.outputs.build-args }}
+      # One native runner per architecture. The build matrix and the platform check in merge read it.
+      platforms: '[{"platform":"linux/amd64","runner":"ubuntu-latest"},{"platform":"linux/arm64","runner":"ubuntu-24.04-arm"}]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -71,23 +59,20 @@ jobs:
 
       - uses: ./.gha/.github/actions/hadolint
         with:
-          dockerfiles: ${{ inputs.dockerfile }}
+          dockerfiles: Dockerfile
 
       - name: Determine the release version
         id: version
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
           BUILD_ARGS: ${{ inputs.build-args }}
         run: |
           set -euo pipefail
           source .gha/scripts/retry.sh
-          if [ -z "$VERSION" ]; then
-            latest=$(retry_run "$RETRY_GH_5XX" "5 15" gh release list --repo "$REPO" --limit 1 --json tagName --jq '.[0].tagName // "0"')
-            VERSION=$((latest + 1))
-            echo "Latest release: ${latest:-<none>} -> next: $VERSION"
-          fi
+          latest=$(retry_run "$RETRY_GH_5XX" "5 15" gh release list --repo "$REPO" --limit 1 --json tagName --jq '.[0].tagName // "0"')
+          VERSION=$((latest + 1))
+          echo "Latest release: ${latest:-<none>} -> next: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           {
             echo 'build-args<<EOF'
@@ -103,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(inputs.platforms) }}
+        include: ${{ fromJson(needs.version.outputs.platforms) }}
     runs-on: ${{ matrix.runner }}
     # A reusable workflow's jobs can request only what the caller grants here.
     permissions:
@@ -149,8 +134,6 @@ jobs:
         id: build
         uses: ./.gha/.github/actions/docker-build
         with:
-          context: ${{ inputs.context }}
-          file: ${{ inputs.dockerfile }}
           platforms: ${{ matrix.platform }}
           build-args: ${{ needs.version.outputs.build-args }}
           provenance: mode=max
@@ -227,7 +210,7 @@ jobs:
       - name: Verify every platform is present
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          WANT: ${{ inputs.platforms }}
+          WANT: ${{ needs.version.outputs.platforms }}
         run: |
           docker buildx imagetools inspect "${IMAGE}:${VERSION}" --raw \
             | jq -r '.manifests[].platform | "\(.os)/\(.architecture)"' | sort -u > /tmp/have
