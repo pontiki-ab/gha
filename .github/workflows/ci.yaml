@@ -32,8 +32,7 @@ jobs:
           config-file: default.json5 go.json5 node.json5 php.json5
           extra-paths: .github/actions/validate-renovate-config/**
 
-  # The only composite action here whose shell branches. Three repos adopt it on the same v1
-  # move, so a wrong arg build would break all three at once.
+  # Three repos and helm-chart-checks use this action, so a wrong arg build breaks all of them.
   kubeconform:
     runs-on: ubuntu-26.04-arm
     steps:
@@ -80,7 +79,6 @@ jobs:
         with:
           charts: .github/testdata/helm/smoke
           schema: check
-          docs: check
 
       - id: broken
         continue-on-error: true

@@ -114,8 +114,6 @@ build_case() {
   fi
 }
 build_case "explicit provenance" "type=provenance,mode=max,builder-id=$builder" PROVENANCE=mode=max
-build_case "provenance true" "type=provenance,builder-id=$builder" PROVENANCE=true
-build_case "provenance false" "type=provenance,disabled=true" PROVENANCE=false
 build_case "default provenance, public repo" "type=provenance,mode=max,builder-id=$builder" PRIVATE_REPO=false
 build_case "default provenance, private repo" \
   "type=provenance,mode=min,inline-only=true,builder-id=$builder" PRIVATE_REPO=true

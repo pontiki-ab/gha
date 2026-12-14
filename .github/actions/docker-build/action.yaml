@@ -52,7 +52,7 @@ inputs:
     required: false
     default: ''
   sbom:
-    description: true adds an SBOM attestation, false passes an explicit disabled one
+    description: true adds an SBOM attestation
     required: false
     default: ''
   hide-path:

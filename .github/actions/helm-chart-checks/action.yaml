@@ -1,5 +1,5 @@
 name: Helm chart checks
-description: Lints, unit-tests, renders and kubeconforms a list of Helm charts, optionally checking values.schema.json and README drift.
+description: Lints, unit-tests, renders and kubeconforms a list of Helm charts, optionally checking values.schema.json drift.
 inputs:
   charts:
     description: Chart directories to check, one per line
@@ -8,10 +8,6 @@ inputs:
     description: helm release tag
     required: false
     default: v4.3.0
-  api-versions:
-    description: Comma-separated apiVersions handed to helm template --api-versions, for a chart gated on a CRD
-    required: false
-    default: monitoring.coreos.com/v1
   values:
     description: >-
       Lines of <chart dir>=<values file>, applied to lint and template for that chart. A shared chart whose
@@ -21,10 +17,6 @@ inputs:
     default: ''
   schema:
     description: check regenerates values.schema.json and fails if it differs from the committed one
-    required: false
-    default: 'off'
-  docs:
-    description: check regenerates the chart README and fails if it differs from the committed one
     required: false
     default: 'off'
 runs:
@@ -62,24 +54,6 @@ runs:
         fi
         helm plugin list
 
-    - name: install helm-docs
-      if: inputs.docs == 'check'
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        RETRY_SH: ${{ github.action_path }}/../../../scripts/retry.sh
-      run: |
-        set -euo pipefail
-        source "$RETRY_SH"
-        arch="$(dpkg --print-architecture)"
-        if [ "$arch" = amd64 ]; then arch=x86_64; fi
-        tarball="helm-docs_1.14.2_Linux_${arch}.tar.gz"
-        dir="$(mktemp -d)"
-        retry_release_download norwoodj/helm-docs v1.14.2 "$dir" "$tarball"
-        tar -xzf "$dir/$tarball" -C "$dir" helm-docs
-        sudo mv "$dir/helm-docs" /usr/local/bin/
-        helm-docs --version
-
     # Install only; the loop below pipes each rendered chart in on stdin and needs KUBECONFORM_ARGS.
     - uses: $/.github/actions/kubeconform
 
@@ -87,10 +61,8 @@ runs:
       shell: bash
       env:
         CHARTS: ${{ inputs.charts }}
-        API_VERSIONS: ${{ inputs.api-versions }}
         VALUES: ${{ inputs.values }}
         SCHEMA: ${{ inputs.schema }}
-        DOCS: ${{ inputs.docs }}
       run: |
         set -uo pipefail
 
@@ -99,9 +71,6 @@ runs:
           [ -n "$pair" ] || continue
           values_of["${pair%%=*}"]="${pair#*=}"
         done <<< "$VALUES"
-
-        api=()
-        [ -n "$API_VERSIONS" ] && api=(--api-versions "$API_VERSIONS")
 
         fail=0
         while read -r chart; do
@@ -128,7 +97,8 @@ runs:
             helm unittest "$chart" || rc=1
           fi
 
-          if rendered=$(helm template "$chart" "${api[@]}" "${vals[@]}" 2>&1); then
+          # Charts gate their PodMonitor and ServiceMonitor templates on this API, so the render covers them too.
+          if rendered=$(helm template "$chart" --api-versions monitoring.coreos.com/v1 "${vals[@]}" 2>&1); then
             # KUBECONFORM_ARGS is meant to split into words here
             # shellcheck disable=SC2086
             printf '%s\n' "$rendered" | kubeconform $KUBECONFORM_ARGS || rc=1
@@ -141,20 +111,13 @@ runs:
             # run from the chart dir: the plugin reads values.yaml and .schema.yaml and writes its output
             # relative to CWD, not to a chart argument
             (cd "$chart" && helm schema) || rc=1
-          fi
-
-          if [ "$DOCS" = check ]; then
-            helm-docs --chart-search-root="$chart" || rc=1
-          fi
-
-          if [ "$SCHEMA" = check ] || [ "$DOCS" = check ]; then
             # charts/ and Chart.lock are helm dependency build output above, not generator drift
             scope=("$chart" ":(exclude)$chart/charts" ":(exclude)$chart/Chart.lock")
             dirty="$(git status --porcelain -- "${scope[@]}")"
             if [ -n "$dirty" ]; then
               git --no-pager diff -- "${scope[@]}"
               printf '%s\n' "$dirty"
-              echo "::error::$chart: generated files are stale, re-run helm schema / helm-docs and commit"
+              echo "::error::$chart: values.schema.json is stale, re-run helm schema and commit"
               rc=1
             fi
           fi

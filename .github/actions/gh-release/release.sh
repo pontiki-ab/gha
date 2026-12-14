@@ -8,14 +8,13 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../../../scripts/retry.sh"
 
 : "${TAG:?}" "${TARGET:?}" "${GH_REPO:?}"
-title=${TITLE:-$TAG}
 
 files=()
 while IFS= read -r file; do
   if [ -n "$file" ]; then files+=("$file"); fi
 done <<< "${FILES:-}"
 
-args=("$TAG" "${files[@]}" --target "$TARGET" --title "$title")
+args=("$TAG" "${files[@]}" --target "$TARGET" --title "$TAG")
 if [ -n "${NOTES:-}" ]; then args+=(--notes "$NOTES"); fi
 if [ "${GENERATE_NOTES:-false}" = true ]; then args+=(--generate-notes); fi
 
@@ -24,7 +23,7 @@ if [ "${GENERATE_NOTES:-false}" = true ]; then args+=(--generate-notes); fi
 matching_drafts() {
   local releases
   releases=$(retry_run "$RETRY_GH_5XX" "5 15" gh api --paginate "repos/${GH_REPO}/releases")
-  jq -r --arg name "$title" --arg target "$TARGET" \
+  jq -r --arg name "$TAG" --arg target "$TARGET" \
     '.[] | select(.draft and .name == $name and .target_commitish == $target) | .id' <<< "$releases"
 }
 

@@ -15,10 +15,6 @@ on:
         description: GitOps repo to open the deploy PR against
         type: string
         default: yama6a/offgrid-private
-      target-branch:
-        description: Base branch in the target repo
-        type: string
-        default: main
     secrets:
       DEPLOY_TOKEN:
         required: true
@@ -32,7 +28,6 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository }}
       TAG: ${{ inputs.tag }}
       TARGET: ${{ inputs.target-repo }}
-      TARGET_BRANCH: ${{ inputs.target-branch }}
       VALUES: ${{ inputs.values-path }}
     steps:
       # A reusable workflow cannot read files out of the caller's checkout, so it fetches its own
@@ -58,7 +53,7 @@ jobs:
           name="${GITHUB_REPOSITORY##*/}"
           branch="deploy/${name}-${TAG}"
 
-          git clone --depth 1 --branch "$TARGET_BRANCH" "https://x-access-token:${GH_TOKEN}@github.com/${TARGET}.git" gitops
+          git clone --depth 1 --branch main "https://x-access-token:${GH_TOKEN}@github.com/${TARGET}.git" gitops
           cd gitops
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -90,7 +85,7 @@ jobs:
             local pr
             pr=$(gh pr list --repo "$TARGET" --head "$branch" --state open --json url --jq '.[0].url // empty') || return
             if [ -z "$pr" ]; then
-              gh pr create --repo "$TARGET" --base "$TARGET_BRANCH" --head "$branch" \
+              gh pr create --repo "$TARGET" --base main --head "$branch" \
                 --title "Deploy ${name}:${TAG}" \
                 --body "Automated from ${GITHUB_REPOSITORY}@${GITHUB_SHA}. Image: \`${IMAGE}:${TAG}\`"
               return

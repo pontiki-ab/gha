@@ -6,12 +6,6 @@ on:
       dockerfile:
         type: string
         default: Dockerfile
-      context:
-        type: string
-        default: .
-      platforms:
-        type: string
-        default: linux/amd64,linux/arm64
       build-args:
         description: Newline-separated KEY=VALUE pairs, one --build-arg each
         type: string
@@ -58,9 +52,8 @@ jobs:
       - name: Build for every platform
         uses: ./.gha/.github/actions/docker-build
         with:
-          context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
-          platforms: ${{ inputs.platforms }}
+          platforms: linux/amd64,linux/arm64
           build-args: ${{ inputs.build-args }}
           hide-path: .gha  # it would otherwise be part of the build context
 
@@ -70,7 +63,6 @@ jobs:
         if: inputs.smoke-test != ''
         uses: ./.gha/.github/actions/docker-build
         with:
-          context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           build-args: ${{ inputs.build-args }}
           load: true

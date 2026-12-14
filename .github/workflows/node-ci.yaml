@@ -21,15 +21,12 @@ on:
           uploads them as artifact node-build for playwright-e2e.yaml
         type: string
         default: ''
-      runner:
-        type: string
-        default: ubuntu-24.04-arm
 
 jobs:
   check:
     # Required-check context: the steps grow, the name does not.
     name: node
-    runs-on: ${{ inputs.runner }}
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     defaults:
       run:

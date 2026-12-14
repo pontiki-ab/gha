@@ -134,10 +134,6 @@ jobs:
         if: inputs.mode != 'race'
         run: |
           set -euo pipefail
-          if [ -f .golangci.yaml ] || [ -f .golangci.yml ]; then
-            echo "::error::delete this repo's .golangci.yaml; yama6a/gha holds the only one. Repo-specific additions go in .golangci.local.yaml"
-            exit 1
-          fi
           if [ -f .golangci.local.yaml ]; then
             # shellcheck disable=SC2016  # the yq expression is not shell
             yq eval-all '. as $item ireduce ({}; . *+ $item)' \

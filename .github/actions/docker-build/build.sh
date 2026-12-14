@@ -30,27 +30,16 @@ main() {
 
   # The provenance docker/build-push-action passes: its default when the input is empty, and
   # the builder-id it adds to an explicit value, so the release provenance stays the same.
-  case "${PROVENANCE:-}" in
-    '')
-      if [ "${LOAD:-false}" != true ] && ! grep -q 'type=docker' <<< "${OUTPUTS:-}"; then
-        if [ "${PRIVATE_REPO:-false}" = true ]; then
-          args+=(--attest "type=provenance,mode=min,inline-only=true,builder-id=${BUILDER_ID}")
-        else
-          args+=(--attest "type=provenance,mode=max,builder-id=${BUILDER_ID}")
-        fi
-      fi
-      ;;
-    true | True | TRUE) args+=(--attest "type=provenance,builder-id=${BUILDER_ID}") ;;
-    false | False | FALSE) args+=(--attest 'type=provenance,disabled=true') ;;
-    *builder-id=*) args+=(--attest "type=provenance,${PROVENANCE}") ;;
-    *) args+=(--attest "type=provenance,${PROVENANCE},builder-id=${BUILDER_ID}") ;;
-  esac
-  case "${SBOM:-}" in
-    '') ;;
-    true) args+=(--attest 'type=sbom,disabled=false') ;;
-    false) args+=(--attest 'type=sbom,disabled=true') ;;
-    *) args+=(--attest "type=sbom,${SBOM}") ;;
-  esac
+  if [ -n "${PROVENANCE:-}" ]; then
+    args+=(--attest "type=provenance,${PROVENANCE},builder-id=${BUILDER_ID}")
+  elif [ "${LOAD:-false}" != true ] && ! grep -q 'type=docker' <<< "${OUTPUTS:-}"; then
+    if [ "${PRIVATE_REPO:-false}" = true ]; then
+      args+=(--attest "type=provenance,mode=min,inline-only=true,builder-id=${BUILDER_ID}")
+    else
+      args+=(--attest "type=provenance,mode=max,builder-id=${BUILDER_ID}")
+    fi
+  fi
+  if [ "${SBOM:-false}" = true ]; then args+=(--attest 'type=sbom,disabled=false'); fi
 
   if [ "${PUSH:-false}" = true ]; then args+=(--push); fi
   if [ "${LOAD:-false}" = true ]; then args+=(--load); fi
