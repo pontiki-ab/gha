@@ -26,7 +26,7 @@ jobs:
   check:
     # Required-check context: the steps grow, the name does not.
     name: node
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     defaults:
       run:
