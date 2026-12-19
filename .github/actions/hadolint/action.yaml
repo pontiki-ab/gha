@@ -19,7 +19,7 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         RETRY_SH: ${{ github.action_path }}/../../../scripts/retry.sh
-        HADOLINT_VERSION: v2.16.1  # renovate.json5 bumps this
+        HADOLINT_VERSION: v2.17.0  # renovate.json5 bumps this
       run: |
         set -euo pipefail
         source "$RETRY_SH"
