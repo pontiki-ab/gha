@@ -21,7 +21,7 @@ gha holds the shared workflows, composite actions and Renovate presets; `v2` is 
 | commits | signed, one-line subject |
 | workflows | `GITHUB_TOKEN` in the `env:` of the step that uses it, never in workflow or job `env:`. `actions/checkout` with `persist-credentials: false`, unless a later step pushes with git. Checked by `actions/workflow-security` |
 
-Applied by `scripts/repo-settings.sh`, not by hand.
+Applied by `scripts/repo-settings.sh`, not by hand. Its table names each repo as `owner/repo`.
 
 ## Required-check names
 

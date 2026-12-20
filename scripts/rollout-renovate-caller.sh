@@ -1,46 +1,45 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# repo | default branch | allowed-commands (chart-lock, or empty)
+# owner/repo | default branch | allowed-commands (chart-lock, or empty)
 REPOS='
-airlock                     | main   |
-alerts-api                  | main   |
-alerts-fe                   | main   |
-bolan-admin-fe              | master |
-bolan-api                   | main   |
-bolan-fe                    | master |
-claudetainer                | main   |
-codarr                      | main   |
-gha-status-exporter         | main   |
-go-glyph-ocr                | main   |
-gokit                       | main   |
-gooodlet-admin-fe           | main   |
-gooodlet-api                | main   |
-gooodlet-desktop            | main   |
-gooodlet-fe                 | main   |
-longhorn-replica-affinity   | main   |
-offgrid                     | main   | chart-lock
-offgrid-private             | main   | chart-lock
-pgsandbox                   | main   |
-php-glyph-ocr               | main   |
-pi5-k8s-sample-app          | main   |
-pontiki-website             | main   |
-praxis                      | main   |
-reactkit                    | main   |
-smm-api                     | main   |
-smm-fe                      | main   |
-sparfyren-admin-fe          | main   |
-sparfyren-api               | main   |
-sparfyren-fe                | main   |
-subtitle-toolbox-go         | main   |
-subtitle-toolbox-php        | master |
-tales-ingest                | main   |
-tagesschau-reader           | main   |
-talos-raspberry-pi5         | main   |
-talos-raspberry-pi5-cluster | main   |
+yama6a/airlock                      | main   |
+yama6a/alerts-api                   | main   |
+yama6a/alerts-fe                    | main   |
+yama6a/bolan-admin-fe               | master |
+yama6a/bolan-api                    | main   |
+yama6a/bolan-fe                     | master |
+yama6a/claudetainer                 | main   |
+yama6a/codarr                       | main   |
+yama6a/gha-status-exporter          | main   |
+yama6a/go-glyph-ocr                 | main   |
+yama6a/gokit                        | main   |
+yama6a/gooodlet-admin-fe            | main   |
+yama6a/gooodlet-api                 | main   |
+yama6a/gooodlet-desktop             | main   |
+yama6a/gooodlet-fe                  | main   |
+yama6a/longhorn-replica-affinity    | main   |
+yama6a/offgrid                      | main   | chart-lock
+yama6a/offgrid-private              | main   | chart-lock
+yama6a/pgsandbox                    | main   |
+yama6a/php-glyph-ocr                | main   |
+yama6a/pi5-k8s-sample-app           | main   |
+yama6a/pontiki-website              | main   |
+yama6a/praxis                       | main   |
+yama6a/reactkit                     | main   |
+yama6a/smm-api                      | main   |
+yama6a/smm-fe                       | main   |
+yama6a/sparfyren-admin-fe           | main   |
+yama6a/sparfyren-api                | main   |
+yama6a/sparfyren-fe                 | main   |
+yama6a/subtitle-toolbox-go          | main   |
+yama6a/subtitle-toolbox-php         | master |
+yama6a/tales-ingest                 | main   |
+yama6a/tagesschau-reader            | main   |
+yama6a/talos-raspberry-pi5          | main   |
+yama6a/talos-raspberry-pi5-cluster  | main   |
 '
 
-OWNER=yama6a
 MODE=apply
 FILE=.github/workflows/renovate.yaml
 HEAD_BRANCH=renovate-caller
@@ -90,47 +89,47 @@ render() {
 current() {
   local repo=$1 branch=$2
   # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  gh api "repos/$OWNER/$repo/contents/$FILE?ref=$branch" --jq '.content' 2> /dev/null | base64 -d || true
+  gh api "repos/$repo/contents/$FILE?ref=$branch" --jq '.content' 2> /dev/null | base64 -d || true
 }
 
 apply_repo() {
   local repo=$1 branch=$2 allowed=$3 rendered base_sha file_sha
   rendered=$(render "$allowed")
   if [[ $rendered == "$(current "$repo" "$branch")" ]]; then
-    printf '%-28s ok\n' "$repo"
+    printf '%-36s ok\n' "$repo"
     return 0
   fi
   printf '== %s\n' "$repo"
   if [[ $MODE == dry-run ]]; then
     printf '%s\n' "$rendered"
-    show api -X DELETE "repos/$OWNER/$repo/git/refs/heads/$HEAD_BRANCH"
-    show api -X POST "repos/$OWNER/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=<$branch>"
-    show api -X PUT "repos/$OWNER/$repo/contents/$FILE" -f "branch=$HEAD_BRANCH" -f "message=$TITLE" -f 'content=<base64>' -f 'sha=<current>'
-    show pr create --repo "$OWNER/$repo" --base "$branch" --head "$HEAD_BRANCH" --title "$TITLE" --body ''
-    show pr merge --repo "$OWNER/$repo" "$HEAD_BRANCH" --squash --auto
+    show api -X DELETE "repos/$repo/git/refs/heads/$HEAD_BRANCH"
+    show api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=<$branch>"
+    show api -X PUT "repos/$repo/contents/$FILE" -f "branch=$HEAD_BRANCH" -f "message=$TITLE" -f 'content=<base64>' -f 'sha=<current>'
+    show pr create --repo "$repo" --base "$branch" --head "$HEAD_BRANCH" --title "$TITLE" --body ''
+    show pr merge --repo "$repo" "$HEAD_BRANCH" --squash --auto
     return 0
   fi
-  gh api -X DELETE "repos/$OWNER/$repo/git/refs/heads/$HEAD_BRANCH" > /dev/null 2>&1 || true
-  base_sha=$(gh api "repos/$OWNER/$repo/git/ref/heads/$branch" --jq '.object.sha')
-  gh api -X POST "repos/$OWNER/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=$base_sha" > /dev/null
-  file_sha=$(gh api "repos/$OWNER/$repo/contents/$FILE?ref=$branch" --jq '.sha')
-  gh api -X PUT "repos/$OWNER/$repo/contents/$FILE" \
+  gh api -X DELETE "repos/$repo/git/refs/heads/$HEAD_BRANCH" > /dev/null 2>&1 || true
+  base_sha=$(gh api "repos/$repo/git/ref/heads/$branch" --jq '.object.sha')
+  gh api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=$base_sha" > /dev/null
+  file_sha=$(gh api "repos/$repo/contents/$FILE?ref=$branch" --jq '.sha')
+  gh api -X PUT "repos/$repo/contents/$FILE" \
     -f "branch=$HEAD_BRANCH" \
     -f "message=$TITLE" \
     -f "content=$(printf '%s\n' "$rendered" | base64 | tr -d '\n')" \
     -f "sha=$file_sha" > /dev/null
-  gh pr create --repo "$OWNER/$repo" --base "$branch" --head "$HEAD_BRANCH" \
+  gh pr create --repo "$repo" --base "$branch" --head "$HEAD_BRANCH" \
     --title "$TITLE" --body ''
-  gh pr merge --repo "$OWNER/$repo" "$HEAD_BRANCH" --squash --auto
+  gh pr merge --repo "$repo" "$HEAD_BRANCH" --squash --auto
 }
 
 verify_repo() {
   local repo=$1 branch=$2 allowed=$3
   if [[ $(render "$allowed") == "$(current "$repo" "$branch")" ]]; then
-    printf '%-28s ok\n' "$repo"
+    printf '%-36s ok\n' "$repo"
     return 0
   fi
-  printf '%-28s %s differs from templates/renovate.yaml\n' "$repo" "$FILE"
+  printf '%-36s %s differs from templates/renovate.yaml\n' "$repo" "$FILE"
   return 1
 }
 
