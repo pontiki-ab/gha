@@ -1,50 +1,49 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# repo | default branch | merge commits | visibility | required status check contexts
+# owner/repo | default branch | merge commits | visibility | required status check contexts
 # Contexts carry spaces and slashes, so fields are pipe-separated, contexts comma-separated.
 REPOS='
-airlock                     | main   | false | public  | shell,yaml,smoke,build
-alerts-api                  | main   | false | private | go / go
-alerts-fe                   | main   | false | private | node / node
-bolan-admin-fe              | master | false | private | node / node
-bolan-api                   | main   | false | private | go / go
-bolan-fe                    | master | false | private | node / node,e2e / e2e
-claudetainer                | main   | false | public  | go / go,shell,yaml,build-amd64,build-arm64
-codarr                      | main   | false | public  | go / go,node / node
-gha                         | main   | false | public  | yaml,renovate-presets,kubeconform,shell-checks,hadolint,helm-chart-checks
-gha-status-exporter         | main   | false | public  | release label,go / go,chart,yaml
-go-glyph-ocr                | main   | false | public  | release label,version check,go / go,amd64,fuzz,yaml
-gokit                       | main   | false | public  | release label,go / go
-gooodlet-admin-fe           | main   | false | private | node / node
-gooodlet-api                | main   | false | private | go / go
-gooodlet-desktop            | main   | false | private | go,node / node
-gooodlet-fe                 | main   | false | private | node / node
-longhorn-replica-affinity   | main   | false | public  | release label,go / go,chart,yaml
-offgrid                     | main   | false | public  | ci
-offgrid-private             | main   | true  | private | ci
-php-glyph-ocr               | main   | false | public  | release label,php / php,yaml
-pgsandbox                   | main   | false | public  | release label,go / go
-pi5-k8s-sample-app          | main   | false | public  | go / go
-pontiki-website             | main   | false | private | node / node,links
-praxis                      | main   | false | private | node / node
-reactkit                    | main   | false | public  | release label,node / node
-smm-api                     | main   | false | private | go / go
-smm-fe                      | main   | false | private | node / node
-sparfyren-admin-fe          | main   | false | private | node / node
-sparfyren-api               | main   | false | private | go / go
-sparfyren-backfill          | main   | false | private |
-sparfyren-fe                | main   | false | private | node / node,e2e / e2e
-subtitle-toolbox-php        | master | false | public  | release label,php / php,tesseract,yaml
-subtitle-toolbox-go         | main   | false | public  | release label,version check,gorelease,go / go,cross-compile,fuzz,bench,smoke,docker / docker,docker-tesseract / docker,tesseract,shell,yaml
-tagesschau-reader           | main   | false | public  | node / node
-tales-corpus                | main   | false | private |
-tales-ingest                | main   | false | private |
-talos-raspberry-pi5         | main   | false | public  | shell,yaml,main-is-green,preflight
-talos-raspberry-pi5-cluster | main   | false | public  | shell,yaml
+yama6a/airlock                      | main   | false | public  | shell,yaml,smoke,build
+yama6a/alerts-api                   | main   | false | private | go / go
+yama6a/alerts-fe                    | main   | false | private | node / node
+yama6a/bolan-admin-fe               | master | false | private | node / node
+yama6a/bolan-api                    | main   | false | private | go / go
+yama6a/bolan-fe                     | master | false | private | node / node,e2e / e2e
+yama6a/claudetainer                 | main   | false | public  | go / go,shell,yaml,build-amd64,build-arm64
+yama6a/codarr                       | main   | false | public  | go / go,node / node
+yama6a/gha                          | main   | false | public  | yaml,renovate-presets,kubeconform,shell-checks,hadolint,helm-chart-checks
+yama6a/gha-status-exporter          | main   | false | public  | release label,go / go,chart,yaml
+yama6a/go-glyph-ocr                 | main   | false | public  | release label,version check,go / go,amd64,fuzz,yaml
+yama6a/gokit                        | main   | false | public  | release label,go / go
+yama6a/gooodlet-admin-fe            | main   | false | private | node / node
+yama6a/gooodlet-api                 | main   | false | private | go / go
+yama6a/gooodlet-desktop             | main   | false | private | go,node / node
+yama6a/gooodlet-fe                  | main   | false | private | node / node
+yama6a/longhorn-replica-affinity    | main   | false | public  | release label,go / go,chart,yaml
+yama6a/offgrid                      | main   | false | public  | ci
+yama6a/offgrid-private              | main   | true  | private | ci
+yama6a/php-glyph-ocr                | main   | false | public  | release label,php / php,yaml
+yama6a/pgsandbox                    | main   | false | public  | release label,go / go
+yama6a/pi5-k8s-sample-app           | main   | false | public  | go / go
+yama6a/pontiki-website              | main   | false | private | node / node,links
+yama6a/praxis                       | main   | false | private | node / node
+yama6a/reactkit                     | main   | false | public  | release label,node / node
+yama6a/smm-api                      | main   | false | private | go / go
+yama6a/smm-fe                       | main   | false | private | node / node
+yama6a/sparfyren-admin-fe           | main   | false | private | node / node
+yama6a/sparfyren-api                | main   | false | private | go / go
+yama6a/sparfyren-backfill           | main   | false | private |
+yama6a/sparfyren-fe                 | main   | false | private | node / node,e2e / e2e
+yama6a/subtitle-toolbox-php         | master | false | public  | release label,php / php,tesseract,yaml
+yama6a/subtitle-toolbox-go          | main   | false | public  | release label,version check,gorelease,go / go,cross-compile,fuzz,bench,smoke,docker / docker,docker-tesseract / docker,tesseract,shell,yaml
+yama6a/tagesschau-reader            | main   | false | public  | node / node
+yama6a/tales-corpus                 | main   | false | private |
+yama6a/tales-ingest                 | main   | false | private |
+yama6a/talos-raspberry-pi5          | main   | false | public  | shell,yaml,main-is-green,preflight
+yama6a/talos-raspberry-pi5-cluster  | main   | false | public  | shell,yaml
 '
 
-OWNER=yama6a
 MODE=apply
 CONTEXTS=()
 ROWS=()
@@ -153,7 +152,7 @@ protection_json() {
 # answers 404 for a private repo the login cannot see.
 repo_missing() {
   local out
-  if out=$(gh api "repos/$OWNER/$1" --silent 2>&1); then
+  if out=$(gh api "repos/$1" --silent 2>&1); then
     return 1
   fi
   [[ $out == *'(HTTP 404)'* ]]
@@ -162,7 +161,7 @@ repo_missing() {
 main_ruleset_ids() {
   local out
   # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  if ! out=$(gh api "repos/$OWNER/$1/rulesets" \
+  if ! out=$(gh api "repos/$1/rulesets" \
     --jq '[.[] | select(.name == "main") | .id | tostring] | join(" ")' 2> /dev/null); then
     out=
   fi
@@ -172,10 +171,10 @@ main_ruleset_ids() {
 disable_vulnerability_alerts() {
   local repo=$1 out
   if [[ $MODE == dry-run ]]; then
-    show -X DELETE "repos/$OWNER/$repo/vulnerability-alerts"
+    show -X DELETE "repos/$repo/vulnerability-alerts"
     return 0
   fi
-  if out=$(gh api -X DELETE "repos/$OWNER/$repo/vulnerability-alerts" 2>&1); then
+  if out=$(gh api -X DELETE "repos/$repo/vulnerability-alerts" 2>&1); then
     return 0
   fi
   case $out in
@@ -193,7 +192,7 @@ delete_main_rulesets() {
   ids=$(main_ruleset_ids "$repo")
   for id in $ids; do
     printf 'ruleset named main: id %s\n' "$id"
-    api_write -X DELETE "repos/$OWNER/$repo/rulesets/$id"
+    api_write -X DELETE "repos/$repo/rulesets/$id"
   done
 }
 
@@ -206,15 +205,15 @@ apply_repo() {
   fi
 
   printf '== %s\n' "$repo"
-  api_write_json "$(repo_json "$merge")" -X PATCH "repos/$OWNER/$repo"
+  api_write_json "$(repo_json "$merge")" -X PATCH "repos/$repo"
   disable_vulnerability_alerts "$repo"
   # A private repo on a Pro plan reads back security_and_analysis: null; Secret Protection is
   # Team and Enterprise only.
   if [[ $vis == public ]]; then
-    api_write_json "$(secret_scanning_json)" -X PATCH "repos/$OWNER/$repo"
+    api_write_json "$(secret_scanning_json)" -X PATCH "repos/$repo"
   fi
   api_write_json "$(protection_json "$linear" "${CONTEXTS[@]}")" \
-    -X PUT "repos/$OWNER/$repo/branches/$branch/protection"
+    -X PUT "repos/$repo/branches/$branch/protection"
   # A classic protection and a ruleset both apply as their union, which is stricter than the
   # protection above and blocks auto-merge.
   delete_main_rulesets "$repo"
@@ -225,7 +224,7 @@ cmp_field() {
   if [[ $want == "$got" ]]; then
     return 0
   fi
-  ROWS+=("$(printf '%-28s %-44s %-26s %s' "$REPO" "$name" "$want" "$got")")
+  ROWS+=("$(printf '%-36s %-44s %-26s %s' "$REPO" "$name" "$want" "$got")")
 }
 
 verify_repo() {
@@ -241,7 +240,7 @@ verify_repo() {
   REPO=$repo
   ROWS=()
 
-  settings=$(gh api "repos/$OWNER/$repo")
+  settings=$(gh api "repos/$repo")
   cmp_field allow_squash_merge true "$(jq -r '.allow_squash_merge' <<< "$settings")"
   cmp_field allow_merge_commit "$merge" "$(jq -r '.allow_merge_commit' <<< "$settings")"
   cmp_field allow_rebase_merge false "$(jq -r '.allow_rebase_merge' <<< "$settings")"
@@ -259,7 +258,7 @@ verify_repo() {
       "$(jq -r '.security_and_analysis.secret_scanning_push_protection.status // "none"' <<< "$settings")"
   fi
 
-  if gh api "repos/$OWNER/$repo/vulnerability-alerts" > /dev/null 2>&1; then
+  if gh api "repos/$repo/vulnerability-alerts" > /dev/null 2>&1; then
     alerts=enabled
   else
     alerts=disabled
@@ -267,7 +266,7 @@ verify_repo() {
   cmp_field vulnerability_alerts disabled "$alerts"
 
   # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  if ! prot=$(gh api "repos/$OWNER/$repo/branches/$branch/protection" 2> /dev/null); then
+  if ! prot=$(gh api "repos/$repo/branches/$branch/protection" 2> /dev/null); then
     cmp_field protection configured none
   else
     read -r p_strict p_admins p_linear p_force p_delete p_block p_conv p_lock p_fork p_reviews p_restr \
@@ -303,7 +302,7 @@ verify_repo() {
   cmp_field 'rulesets named main' none "${rulesets:-none}"
 
   if [[ ${#ROWS[@]} -eq 0 ]]; then
-    printf '%-28s ok\n' "$repo"
+    printf '%-36s ok\n' "$repo"
     return 0
   fi
   printf '%s\n' "${ROWS[@]}"
@@ -325,7 +324,7 @@ case ${1-} in
 esac
 
 if [[ $MODE == verify ]]; then
-  printf '%-28s %-44s %-26s %s\n' repo setting intended actual
+  printf '%-36s %-44s %-26s %s\n' repo setting intended actual
 fi
 
 failed=0
@@ -341,7 +340,7 @@ while IFS='|' read -r repo branch merge vis contexts; do
 
   # The table may list a repo before it is created. The first run after its creation applies it.
   if repo_missing "$repo"; then
-    printf '%-28s missing, skipped\n' "$repo"
+    printf '%-36s missing, skipped\n' "$repo"
     continue
   fi
 
