@@ -63,15 +63,21 @@ jobs:
           # (drops every blank line, re-flows inline maps), which would bury a one-line bump in noise.
           # Anchored on the surrounding quotes and matched on the image name rather than a values key,
           # so renaming a key cannot silently break this and one deployed app cannot match another.
-          esc="${IMAGE//./\\.}"
+          # Any owner matches, so the first release after a repo moves to another owner also rewrites
+          # the owner in the image and in the Renovate depName.
+          image_re="ghcr\.io/[^/\"]+/${name//./\\.}"
           while IFS= read -r values_file; do
             [ -n "$values_file" ] || continue
-            sed -i -E "s|\"${esc}:[^\"]*\"|\"${IMAGE}:${TAG}\"|g" "$values_file"
+            sed -i -E \
+              -e "s|\"${image_re}:[^\"]*\"|\"${IMAGE}:${TAG}\"|g" \
+              -e "s#depName=${image_re}([^A-Za-z0-9._/-]|\$)#depName=${IMAGE}\1#g" \
+              "$values_file"
 
             # Without this, a chart move would report a successful deploy while the cluster kept the old
-            # image, which looks identical to a healthy deploy from the outside.
-            if git diff --quiet -- "$values_file"; then
-              echo "::error::nothing in $values_file pointed at ${IMAGE} (already ${TAG}, or the chart moved)"
+            # image, which looks identical to a healthy deploy from the outside. The grep catches a file
+            # where only the depName changed.
+            if git diff --quiet -- "$values_file" || ! grep -qF "\"${IMAGE}:${TAG}\"" "$values_file"; then
+              echo "::error::nothing in $values_file pointed at ghcr.io/<any owner>/${name} (already ${IMAGE}:${TAG}, or the chart moved)"
               exit 1
             fi
           done <<< "$VALUES"
