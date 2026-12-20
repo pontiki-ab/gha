@@ -7,39 +7,39 @@ REPOS='
 yama6a/airlock                      | main   | false | public  | shell,yaml,smoke,build
 pontiki-ab/alerts-api               | main   | false | private | go / go
 pontiki-ab/alerts-fe                | main   | false | private | node / node
-yama6a/bolan-admin-fe               | master | false | private | node / node
-yama6a/bolan-api                    | main   | false | private | go / go
-yama6a/bolan-fe                     | master | false | private | node / node,e2e / e2e
+pontiki-ab/bolan-admin-fe           | master | false | private | node / node
+pontiki-ab/bolan-api                | main   | false | private | go / go
+pontiki-ab/bolan-fe                 | master | false | private | node / node,e2e / e2e
 yama6a/claudetainer                 | main   | false | public  | go / go,shell,yaml,build-amd64,build-arm64
 yama6a/codarr                       | main   | false | public  | go / go,node / node
 yama6a/gha                          | main   | false | public  | yaml,renovate-presets,kubeconform,shell-checks,hadolint,helm-chart-checks
 yama6a/gha-status-exporter          | main   | false | public  | release label,go / go,chart,yaml
 yama6a/go-glyph-ocr                 | main   | false | public  | release label,version check,go / go,amd64,fuzz,yaml
 yama6a/gokit                        | main   | false | public  | release label,go / go
-yama6a/gooodlet-admin-fe            | main   | false | private | node / node
-yama6a/gooodlet-api                 | main   | false | private | go / go
-yama6a/gooodlet-desktop             | main   | false | private | go,node / node
-yama6a/gooodlet-fe                  | main   | false | private | node / node
+pontiki-ab/gooodlet-admin-fe        | main   | false | private | node / node
+pontiki-ab/gooodlet-api             | main   | false | private | go / go
+pontiki-ab/gooodlet-desktop         | main   | false | private | go,node / node
+pontiki-ab/gooodlet-fe              | main   | false | private | node / node
 yama6a/longhorn-replica-affinity    | main   | false | public  | release label,go / go,chart,yaml
 yama6a/offgrid                      | main   | false | public  | ci
 yama6a/offgrid-private              | main   | true  | private | ci
 yama6a/php-glyph-ocr                | main   | false | public  | release label,php / php,yaml
 yama6a/pgsandbox                    | main   | false | public  | release label,go / go
 yama6a/pi5-k8s-sample-app           | main   | false | public  | go / go
-yama6a/pontiki-website              | main   | false | private | node / node,links
-yama6a/praxis                       | main   | false | private | node / node
+pontiki-ab/pontiki-website          | main   | false | private | node / node,links
+pontiki-ab/praxis                   | main   | false | private | node / node
 yama6a/reactkit                     | main   | false | public  | release label,node / node
-yama6a/smm-api                      | main   | false | private | go / go
-yama6a/smm-fe                       | main   | false | private | node / node
-yama6a/sparfyren-admin-fe           | main   | false | private | node / node
-yama6a/sparfyren-api                | main   | false | private | go / go
-yama6a/sparfyren-backfill           | main   | false | private |
-yama6a/sparfyren-fe                 | main   | false | private | node / node,e2e / e2e
+pontiki-ab/smm-api                  | main   | false | private | go / go
+pontiki-ab/smm-fe                   | main   | false | private | node / node
+pontiki-ab/sparfyren-admin-fe       | main   | false | private | node / node
+pontiki-ab/sparfyren-api            | main   | false | private | go / go
+pontiki-ab/sparfyren-backfill       | main   | false | private |
+pontiki-ab/sparfyren-fe             | main   | false | private | node / node,e2e / e2e
 yama6a/subtitle-toolbox-php         | master | false | public  | release label,php / php,tesseract,yaml
 yama6a/subtitle-toolbox-go          | main   | false | public  | release label,version check,gorelease,go / go,cross-compile,fuzz,bench,smoke,docker / docker,docker-tesseract / docker,tesseract,shell,yaml
 yama6a/tagesschau-reader            | main   | false | public  | node / node
-yama6a/tales-corpus                 | main   | false | private |
-yama6a/tales-ingest                 | main   | false | private |
+pontiki-ab/tales-corpus             | main   | false | private |
+pontiki-ab/tales-ingest             | main   | false | private |
 yama6a/talos-raspberry-pi5          | main   | false | public  | shell,yaml,main-is-green,preflight
 yama6a/talos-raspberry-pi5-cluster  | main   | false | public  | shell,yaml
 '
