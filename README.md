@@ -467,6 +467,10 @@ leaves an armed PR open after its checks pass, so the job watches the PR for 2 m
 outright once it is clean. Caller example above. Needs a `DEPLOY_TOKEN` secret with write access to
 the target repo.
 
+The bump matches `"ghcr.io/<any owner>/<repo name>:<tag>"` and the Renovate comment
+`depName=ghcr.io/<any owner>/<repo name>`, and writes the caller's own owner into both. So the first
+release after a repo moves from `yama6a` to `pontiki-ab` also moves the image path.
+
 | input | default |
 |---|---|
 | `tag` | required |
