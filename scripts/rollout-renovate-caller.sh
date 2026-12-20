@@ -34,6 +34,7 @@ sparfyren-api               | main   |
 sparfyren-fe                | main   |
 subtitle-toolbox-go         | main   |
 subtitle-toolbox-php        | master |
+tales-ingest                | main   |
 tagesschau-reader           | main   |
 talos-raspberry-pi5         | main   |
 talos-raspberry-pi5-cluster | main   |
