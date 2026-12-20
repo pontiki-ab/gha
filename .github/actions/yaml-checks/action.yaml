@@ -28,10 +28,8 @@ runs:
         dir="$(mktemp -d)"
         retry_release_download rhysd/actionlint v1.7.7 "$dir" "$tarball"
         tar -xzf "$dir/$tarball" -C "$dir" actionlint
-        # No actionlint release knows the copilot-requests scope yet; consumers grant it to renovate.yaml.
-        # Its runner label list is hardcoded and lags GitHub by months, so runs-on labels go unchecked.
+        # actionlint's runner label list is hardcoded and lags GitHub by months, so runs-on labels go unchecked.
         "$dir/actionlint" -color \
-          -ignore 'unknown permission scope "copilot-requests"' \
           -ignore 'label ".+" is unknown'
 
     - name: workflow security
