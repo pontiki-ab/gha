@@ -4,8 +4,8 @@ set -euo pipefail
 # owner/repo | default branch | allowed-commands (chart-lock, or empty)
 REPOS='
 yama6a/airlock                      | main   |
-yama6a/alerts-api                   | main   |
-yama6a/alerts-fe                    | main   |
+pontiki-ab/alerts-api               | main   |
+pontiki-ab/alerts-fe                | main   |
 yama6a/bolan-admin-fe               | master |
 yama6a/bolan-api                    | main   |
 yama6a/bolan-fe                     | master |

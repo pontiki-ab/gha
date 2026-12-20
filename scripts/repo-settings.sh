@@ -5,8 +5,8 @@ set -euo pipefail
 # Contexts carry spaces and slashes, so fields are pipe-separated, contexts comma-separated.
 REPOS='
 yama6a/airlock                      | main   | false | public  | shell,yaml,smoke,build
-yama6a/alerts-api                   | main   | false | private | go / go
-yama6a/alerts-fe                    | main   | false | private | node / node
+pontiki-ab/alerts-api               | main   | false | private | go / go
+pontiki-ab/alerts-fe                | main   | false | private | node / node
 yama6a/bolan-admin-fe               | master | false | private | node / node
 yama6a/bolan-api                    | main   | false | private | go / go
 yama6a/bolan-fe                     | master | false | private | node / node,e2e / e2e
