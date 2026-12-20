@@ -5,7 +5,7 @@ on:
   schedule:
     # Opens PRs. A non-major PR turns on GitHub auto-merge and merges when CI passes. A major PR gets a
     # Copilot backward-compatibility check.
-    - cron: "13 5 * * *"
+    - cron: "13 0 * * *"
   workflow_dispatch:
     inputs:
       logLevel:

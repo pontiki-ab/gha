@@ -482,7 +482,7 @@ Self-hosted Renovate with a cross-run cache, then a Copilot BC check on every op
 ```yaml
 on:
   schedule:
-    - cron: "13 5 * * *"
+    - cron: "13 0 * * *"
   workflow_dispatch:
     inputs:
       logLevel: { default: info, type: choice, options: [info, debug] }
