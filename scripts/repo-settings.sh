@@ -38,6 +38,7 @@ sparfyren-fe                | main   | false | private | node / node,e2e / e2e
 subtitle-toolbox-php        | master | false | public  | release label,php / php,tesseract,yaml
 subtitle-toolbox-go         | main   | false | public  | release label,version check,gorelease,go / go,cross-compile,fuzz,bench,smoke,docker / docker,docker-tesseract / docker,tesseract,shell,yaml
 tagesschau-reader           | main   | false | public  | node / node
+tales-corpus                | main   | false | private |
 tales-ingest                | main   | false | private |
 talos-raspberry-pi5         | main   | false | public  | shell,yaml,main-is-green,preflight
 talos-raspberry-pi5-cluster | main   | false | public  | shell,yaml
