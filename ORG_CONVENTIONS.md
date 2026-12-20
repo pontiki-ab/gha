@@ -217,11 +217,11 @@ them report on a PR, so the PR sits pending forever.
 
 ## Renovate
 
-- nightly through `renovate.yaml@v2` at 05:13 UTC, caller from `templates/renovate.yaml`, applied
+- nightly through `renovate.yaml@v2` at 00:13 UTC, caller from `templates/renovate.yaml`, applied
   by `scripts/rollout-renovate-caller.sh`.
 - non-major updates are grouped into one PR that arms GitHub's auto-merge and lands on green;
   everything digest-pinned.
 - every major gets its own PR and the `dep-major` label, every package replacement its own PR and
-  the `dep-swap` label. The same run hands both to the Copilot BC check; `bc-safe` arms auto-merge,
-  `bc-breaking` and `bc-unknown` wait for a human.
+  the `dep-swap` label. Neither merges by itself. The weekly `renovate-sweep` session in
+  offgrid-private researches both, merges the safe ones and asks the owner about the rest.
 - per-repo `packageRules` cover only what is specific to that repo.
