@@ -475,9 +475,8 @@ the target repo.
 
 ### `renovate.yaml`
 
-Self-hosted Renovate with a cross-run cache, then a Copilot BC check on every open PR labelled
-`dep-major` or `dep-swap` whose head has no verdict yet. The caller is `templates/renovate.yaml`, applied by
-`scripts/rollout-renovate-caller.sh`.
+Self-hosted Renovate with a cross-run cache. It only opens and updates PRs. The caller is
+`templates/renovate.yaml`, applied by `scripts/rollout-renovate-caller.sh`.
 
 ```yaml
 on:
@@ -493,7 +492,6 @@ jobs:
     uses: yama6a/gha/.github/workflows/renovate.yaml@v2
     permissions:
       contents: read
-      copilot-requests: write
     with:
       log-level: ${{ inputs.logLevel || 'info' }}
       dry-run: ${{ inputs.dryRun || false }}
@@ -503,28 +501,11 @@ jobs:
 ```
 
 `RENOVATE_TOKEN` is a PAT: `GITHUB_TOKEN` cannot open PRs that trigger workflows, and a merge it
-performs triggers no push workflows either. Copilot CLI is the one thing on `GITHUB_TOKEN`, which
-is what `copilot-requests: write` is for; the credits bill to the repo owner's Copilot seat.
+performs triggers no push workflows either.
 
-The BC check (`actions/renovate-bc-check`) asks Copilot CLI for silent behavior changes, ignoring
-what the compiler catches. For a `dep-major` it reads the tag diff first and the changelog second.
-For a `dep-swap` it resolves both packages to code and classifies the swap (rename, wrapper, fork,
-unrelated), which decides what gets diffed; a wrapper's own layer counts, not only the package it
-wraps, and inner-version drift the old package already carries on its default branch does not.
-Either way Copilot lists every difference before judging any, then for each one traces the
-upstream PR or issue behind it, names what the repo would have to rely on for the change to bite,
-and checks whether that condition (registry, platform, input value) exists in the repo; a change
-whose trigger is absent does not count. The review lands as a PR comment with one of the labels
-`bc-safe`, `bc-breaking`, `bc-unknown`. `bc-safe` arms auto-merge; the other two leave the PR for
-a human. A verdict is tied to the PR head, so a rebase gets a fresh check and an unchanged PR is
-never re-billed, also on a job re-run.
-
-Prompt shape follows two published findings. Changelog-only review misses behavior changes that a
-source diff plus call-site check catches ([arXiv 2510.03480](https://arxiv.org/abs/2510.03480)),
-so the diff is primary. An agent that judges as it reads drops findings between reading and
-writing, so it must inventory first and keep the go/no-go rule in deterministic code
-([EdgeBit](https://edgebit.io/blog/automated-dependency-updates-with-ai/)); here that rule is the
-label, the nonce and required checks.
+Nothing here reviews a `dep-major` or `dep-swap` PR. The weekly `renovate-sweep` session of the
+claudetainer chart in offgrid-private researches each one and merges it when nothing this repo
+relies on changes.
 
 ## Renovate presets
 

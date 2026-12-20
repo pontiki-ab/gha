@@ -23,7 +23,6 @@ jobs:
     uses: ./.github/workflows/renovate.yaml
     permissions:
       contents: read  # Renovate acts through RENOVATE_TOKEN, not GITHUB_TOKEN
-      copilot-requests: write  # the BC check's Copilot CLI is the one thing on GITHUB_TOKEN
     secrets:
       RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
     with:

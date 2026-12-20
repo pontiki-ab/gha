@@ -1,6 +1,4 @@
 # Self-hosted Renovate. Reads /renovate.json5 from the caller's cloned repo automatically.
-# Afterwards every open PR labelled dep-major or dep-swap whose head has no verdict yet goes through the
-# Copilot BC check in actions/renovate-bc-check, which arms auto-merge on SAFE.
 name: Renovate (reusable)
 
 on:
@@ -28,7 +26,6 @@ concurrency:
 
 permissions:
   contents: read  # Renovate acts through RENOVATE_TOKEN, not GITHUB_TOKEN
-  copilot-requests: write  # Copilot CLI in the BC check is the one thing that runs on GITHUB_TOKEN
 
 env:
   cache_dir: /tmp/renovate/cache/renovate/repository  # renovate's own path, pointing it elsewhere breaks container perms
@@ -74,69 +71,3 @@ jobs:
         with:
           path: ${{ env.cache_dir }}
           key: renovate-cache-${{ github.run_id }}-${{ github.run_attempt }}
-
-  list-bc-checks:
-    needs: renovate
-    if: ${{ !inputs.dry-run }}
-    runs-on: ubuntu-26.04-arm
-    permissions: {}
-    outputs:
-      prs: ${{ steps.list.outputs.prs }}
-    env:
-      GH_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
-    steps:
-      - name: Open dep-major and dep-swap PRs without a verdict for their current head
-        id: list
-        run: |
-          set -euo pipefail
-          prs='[]'
-          while IFS=$'\t' read -r number sha; do
-            [ -n "$number" ] || continue
-            if gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" --paginate --jq '.[].body' \
-              | grep -q "renovate-bc-check head=$sha "; then
-              continue
-            fi
-            prs=$(jq -c --argjson n "$number" '. + [$n]' <<< "$prs")
-          done < <(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,headRefOid,labels \
-            --jq '.[] | select(any(.labels[].name; . == "dep-major" or . == "dep-swap")) | [.number, .headRefOid] | @tsv')
-          echo "prs=$prs" >> "$GITHUB_OUTPUT"
-          echo "$prs"
-
-  bc-check:
-    needs: list-bc-checks
-    if: needs.list-bc-checks.outputs.prs != '[]'
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      copilot-requests: write
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        pr: ${{ fromJSON(needs.list-bc-checks.outputs.prs) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-          ref: refs/pull/${{ matrix.pr }}/head
-          fetch-depth: 0
-
-      # job.workflow_sha is this reusable workflow's own commit, so a caller pinned to @v2 runs the
-      # v2 action. Second, because a checkout into the workspace root wipes what is already there.
-      - name: Fetch the BC check action
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          path: .gha
-          sparse-checkout: |
-            .github/actions/renovate-bc-check
-            scripts/retry.sh
-          sparse-checkout-cone-mode: false  # cone mode selects directories, not single files
-
-      - uses: ./.gha/.github/actions/renovate-bc-check
-        with:
-          pr: ${{ matrix.pr }}
-          token: ${{ secrets.RENOVATE_TOKEN }}

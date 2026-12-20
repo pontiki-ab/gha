@@ -3,10 +3,9 @@
   // the API from the default branch, so it resolves independently of the checkout.
   // Which manager owns what:
   //   github-actions  the action pins in .github/workflows/*.yaml and .github/actions/*/action.yaml
-  //   regex           the renovate npm pin behind validate-renovate-config, the Copilot CLI
-  //                   release behind renovate-bc-check, the zizmor PyPI pin behind
-  //                   workflow-security, the hadolint release behind the hadolint action, and
-  //                   the golangci-lint release behind the golangci-lint action
+  //   regex           the renovate npm pin behind validate-renovate-config, the zizmor PyPI pin
+  //                   behind workflow-security, the hadolint release behind the hadolint action,
+  //                   and the golangci-lint release behind the golangci-lint action
   // Cadence is the cron in .github/workflows/renovate.yaml, not an internal `schedule`, so a manual
   // workflow_dispatch works too.
   //
@@ -21,13 +20,6 @@
       matchStrings: ["RENOVATE_VERSION: (?<currentValue>\\S+)"],
       depNameTemplate: "renovate",
       datasourceTemplate: "npm",
-    },
-    {
-      customType: "regex",
-      managerFilePatterns: [".github/actions/renovate-bc-check/action.yaml"],
-      matchStrings: ["COPILOT_VERSION: (?<currentValue>\\S+)"],
-      depNameTemplate: "github/copilot-cli",
-      datasourceTemplate: "github-releases",
     },
     {
       customType: "regex",
