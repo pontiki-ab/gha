@@ -1,5 +1,7 @@
 # gha
 
+> **Moved.** This repo is now [pontiki-ab/gha](https://github.com/pontiki-ab/gha). Call `pontiki-ab/gha/...@v2`. This copy gets no more changes.
+
 Shared GitHub Actions workflows, composite actions and Renovate presets for yama6a repos.
 Pin every `uses:` to `@v2`. How the repos themselves are set up is in
 [ORG_CONVENTIONS.md](ORG_CONVENTIONS.md).
