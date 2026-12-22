@@ -3,41 +3,41 @@ set -euo pipefail
 
 # owner/repo | default branch | allowed-commands (chart-lock, or empty)
 REPOS='
-yama6a/airlock                      | main   |
-pontiki-ab/alerts-api               | main   |
-pontiki-ab/alerts-fe                | main   |
-pontiki-ab/bolan-admin-fe           | master |
-pontiki-ab/bolan-api                | main   |
-pontiki-ab/bolan-fe                 | master |
-yama6a/claudetainer                 | main   |
-yama6a/codarr                       | main   |
-yama6a/gha-status-exporter          | main   |
-yama6a/go-glyph-ocr                 | main   |
-yama6a/gokit                        | main   |
-pontiki-ab/gooodlet-admin-fe        | main   |
-pontiki-ab/gooodlet-api             | main   |
-pontiki-ab/gooodlet-desktop         | main   |
-pontiki-ab/gooodlet-fe              | main   |
-yama6a/longhorn-replica-affinity    | main   |
-yama6a/offgrid                      | main   | chart-lock
-yama6a/offgrid-private              | main   | chart-lock
-yama6a/pgsandbox                    | main   |
-yama6a/php-glyph-ocr                | main   |
-yama6a/pi5-k8s-sample-app           | main   |
-pontiki-ab/pontiki-website          | main   |
-pontiki-ab/praxis                   | main   |
-yama6a/reactkit                     | main   |
-pontiki-ab/smm-api                  | main   |
-pontiki-ab/smm-fe                   | main   |
-pontiki-ab/sparfyren-admin-fe       | main   |
-pontiki-ab/sparfyren-api            | main   |
-pontiki-ab/sparfyren-fe             | main   |
-yama6a/subtitle-toolbox-go          | main   |
-yama6a/subtitle-toolbox-php         | master |
-pontiki-ab/tales-ingest             | main   |
-yama6a/tagesschau-reader            | main   |
-yama6a/talos-raspberry-pi5          | main   |
-yama6a/talos-raspberry-pi5-cluster  | main   |
+yama6a/airlock                         | main   |
+pontiki-ab/alerts-api                  | main   |
+pontiki-ab/alerts-fe                   | main   |
+pontiki-ab/bolan-admin-fe              | master |
+pontiki-ab/bolan-api                   | main   |
+pontiki-ab/bolan-fe                    | master |
+pontiki-ab/claudetainer                | main   |
+yama6a/codarr                          | main   |
+pontiki-ab/gha-status-exporter         | main   |
+yama6a/go-glyph-ocr                    | main   |
+pontiki-ab/gokit                       | main   |
+pontiki-ab/gooodlet-admin-fe           | main   |
+pontiki-ab/gooodlet-api                | main   |
+pontiki-ab/gooodlet-desktop            | main   |
+pontiki-ab/gooodlet-fe                 | main   |
+pontiki-ab/longhorn-replica-affinity   | main   |
+pontiki-ab/offgrid                     | main   | chart-lock
+pontiki-ab/offgrid-private             | main   | chart-lock
+pontiki-ab/pgsandbox                   | main   |
+yama6a/php-glyph-ocr                   | main   |
+pontiki-ab/pi5-k8s-sample-app          | main   |
+pontiki-ab/pontiki-website             | main   |
+pontiki-ab/praxis                      | main   |
+pontiki-ab/reactkit                    | main   |
+pontiki-ab/smm-api                     | main   |
+pontiki-ab/smm-fe                      | main   |
+pontiki-ab/sparfyren-admin-fe          | main   |
+pontiki-ab/sparfyren-api               | main   |
+pontiki-ab/sparfyren-fe                | main   |
+yama6a/subtitle-toolbox-go             | main   |
+yama6a/subtitle-toolbox-php            | master |
+pontiki-ab/tales-ingest                | main   |
+yama6a/tagesschau-reader               | main   |
+yama6a/talos-raspberry-pi5             | main   |
+pontiki-ab/talos-raspberry-pi5-cluster | main   |
 '
 
 MODE=apply

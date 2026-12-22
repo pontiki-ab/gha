@@ -1,5 +1,5 @@
 {
-  // Composer repos. Extend it with "github>yama6a/gha:php.json5", alongside the default preset.
+  // Composer repos. Extend it with "github>pontiki-ab/gha:php.json5", alongside the default preset.
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {

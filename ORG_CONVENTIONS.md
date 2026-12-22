@@ -1,4 +1,4 @@
-# Conventions for yama6a repos
+# Conventions for pontiki-ab and yama6a repos
 
 gha holds the shared workflows, composite actions and Renovate presets; `v2` is current, and every
 `uses:` pins the `@v2` tag.
@@ -8,7 +8,7 @@ gha holds the shared workflows, composite actions and Renovate presets; `v2` is 
 | thing | rule |
 |---|---|
 | default branch | left as is, `main` or `master`; nothing in gha reads it |
-| `renovate.json5` | extends `github>yama6a/gha:default.json5`, plus `go.json5`, `node.json5` or `php.json5` |
+| `renovate.json5` | extends `github>pontiki-ab/gha:default.json5`, plus `go.json5`, `node.json5` or `php.json5` |
 | CI | go-ci, node-ci and php-ci validate the Renovate config as a step. Every other repo validates it inside its `yaml` job |
 | `.yamllint.yml` | absent, unless the repo extends `ignore:` |
 | `.dockerignore` | next to every Dockerfile |
@@ -82,7 +82,7 @@ them report on a PR, so the PR sits pending forever.
 ## Go
 
 - Go 1.27 in `go.mod`, and in the Dockerfile when it compiles. Renovate bumps the `go` directive.
-- `uses: yama6a/gha/.github/workflows/go-ci.yaml@v2` on `pull_request` only. PR runs never race.
+- `uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2` on `pull_request` only. PR runs never race.
 - go-ci runs: `go mod tidy` drift, `go generate` drift, fmt, golangci-lint with the canonical
   config, vet, `go test -count=1` with coverage, govulncheck, cross-compile amd64 and
   arm64 with `-trimpath`. The `check` mode never uses `-race`.
@@ -99,7 +99,7 @@ them report on a PR, so the PR sits pending forever.
 - tool dependencies: Go 1.24 `tool` directives in `go.mod`. No `tools.go`.
 - logging: zap, typed fields. The logger is an unexported struct field or the last constructor
   param, never a package global. `zap.NewNop()` in tests.
-- tests: testify, and `github.com/yama6a/pgsandbox` for anything that talks to Postgres: one
+- tests: testify, and `github.com/pontiki-ab/pgsandbox` for anything that talks to Postgres: one
   container per test process, a migrated template database, a clone per test.
 - image: `.build/Dockerfile`, `gcr.io/distroless/static:nonroot`. A binary that needs an OS
   (shelling out, glibc, CA tooling) uses debian-slim or alpine, digest-pinned.
@@ -113,7 +113,7 @@ them report on a PR, so the PR sits pending forever.
   where the template default does not fit. `make image` depends on `make dist`.
 - a library releases through `semver-release.yaml@v2` with `tag-prefix: v`, as Releases above says.
 - a major bump to v2 or higher also changes the module path: the module path ends in `/vN` for
-  major `N`, for example `github.com/yama6a/gokit/v3` for `v3.0.0`. The PR with the `major` label
+  major `N`, for example `github.com/pontiki-ab/gokit/v3` for `v3.0.0`. The PR with the `major` label
   changes `go.mod` and every import. Without that, Go refuses the new tag.
 
 ## PHP
@@ -125,7 +125,7 @@ them report on a PR, so the PR sits pending forever.
   the oldest supported version.
 - `composer.lock` committed, refreshed on every run by Renovate's lock file maintenance.
 - a `test` composer script, and every other check CI runs is a composer script too.
-- `uses: yama6a/gha/.github/workflows/php-ci.yaml@v2`. Its default PHP versions are every
+- `uses: pontiki-ab/gha/.github/workflows/php-ci.yaml@v2`. Its default PHP versions are every
   version that still gets security patches, now 8.3 to 8.6. A repo with a higher floor passes
   `php-versions`.
 - a library releases through `semver-release.yaml@v2` without a `tag-prefix`, as Releases above
@@ -156,7 +156,7 @@ them report on a PR, so the PR sits pending forever.
 - API types are generated from the committed spec, and CI fails if the committed output drifts.
 - an eslint or TypeScript version hold lives in the repo that has the blocker, with the blocker
   named next to it. Never in the shared Renovate preset.
-- `uses: yama6a/gha/.github/workflows/node-ci.yaml@v2` on `pull_request` only.
+- `uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2` on `pull_request` only.
 - a high or critical npm audit advisory no released version can clear goes in
   `.npm-audit-ignore`, one GHSA id per line, reason after a `#`.
 - Playwright through `playwright-e2e.yaml@v2`.
@@ -164,14 +164,14 @@ them report on a PR, so the PR sits pending forever.
   has `needs: node`.
 - serving image and framework are per project.
 - React code that more than one frontend uses lives in `@yama6a/reactkit`, from the repo
-  yama6a/reactkit. It releases through `npm-release.yaml@v2`.
+  pontiki-ab/reactkit. It releases through `npm-release.yaml@v2`.
 
 ## Shell
 
 - `#!/usr/bin/env bash` and `set -euo pipefail`.
 - `.shellcheckrc` per repo owns the disable policy, one disabled code per line with its reason.
 - shfmt `-i 2 -ci -bn -sr`.
-- CI: `yama6a/gha/.github/actions/shell-checks@v2`.
+- CI: `pontiki-ab/gha/.github/actions/shell-checks@v2`.
 
 ## Images
 
@@ -204,7 +204,7 @@ them report on a PR, so the PR sits pending forever.
 
 - kubeconform with the CRD catalog, so custom resources validate too.
 - charts are deployed by ArgoCD out of offgrid; CI only validates them.
-- `yama6a/gha/.github/actions/helm-chart-checks@v2` runs lint, unittest, template, kubeconform.
+- `pontiki-ab/gha/.github/actions/helm-chart-checks@v2` runs lint, unittest, template, kubeconform.
 - `values.schema.json` only on a published chart (longhorn-replica-affinity).
 - a repo that publishes its chart releases through `semver-release.yaml@v2` with `tag-prefix: v`
   and `create-release: false`. It pushes the image, then the chart with

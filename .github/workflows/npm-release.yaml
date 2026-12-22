@@ -10,7 +10,7 @@ jobs:
   version:
     permissions:
       contents: write  # semver-release declares it, and a nested job cannot get more than this job grants
-    uses: yama6a/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
     with:
       tag-prefix: v
       create-release: false

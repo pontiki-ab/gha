@@ -12,7 +12,7 @@
   // WARNING: an automerged bump here reaches every consuming repo as soon as move-v2.yaml moves the
   // tag, which is on every push to main.
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["github>yama6a/gha:default.json5"],
+  extends: ["github>pontiki-ab/gha:default.json5"],
   customManagers: [
     {
       customType: "regex",

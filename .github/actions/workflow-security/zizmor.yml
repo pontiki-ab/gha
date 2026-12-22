@@ -4,7 +4,7 @@ rules:
   unpinned-uses:
     config:
       policies:
-        "yama6a/gha/*": ref-pin  # callers pin the shared workflows and actions to @v2 by design
+        "pontiki-ab/gha/*": ref-pin  # callers pin the shared workflows and actions to @v2 by design
         "*": hash-pin
   self-repository:
     disable: true

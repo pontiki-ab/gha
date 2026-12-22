@@ -14,7 +14,7 @@ on:
       target-repo:
         description: GitOps repo to open the deploy PR against
         type: string
-        default: yama6a/offgrid-private
+        default: pontiki-ab/offgrid-private
     secrets:
       DEPLOY_TOKEN:
         required: true
