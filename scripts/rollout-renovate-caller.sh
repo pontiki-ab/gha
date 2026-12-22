@@ -1,43 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# owner/repo | default branch | allowed-commands (chart-lock, or empty)
+ORG=pontiki-ab
+
+# repo | default branch | allowed-commands (chart-lock, or empty)
 REPOS='
-yama6a/airlock                         | main   |
-pontiki-ab/alerts-api                  | main   |
-pontiki-ab/alerts-fe                   | main   |
-pontiki-ab/bolan-admin-fe              | master |
-pontiki-ab/bolan-api                   | main   |
-pontiki-ab/bolan-fe                    | master |
-pontiki-ab/claudetainer                | main   |
-yama6a/codarr                          | main   |
-pontiki-ab/gha-status-exporter         | main   |
-yama6a/go-glyph-ocr                    | main   |
-pontiki-ab/gokit                       | main   |
-pontiki-ab/gooodlet-admin-fe           | main   |
-pontiki-ab/gooodlet-api                | main   |
-pontiki-ab/gooodlet-desktop            | main   |
-pontiki-ab/gooodlet-fe                 | main   |
-pontiki-ab/longhorn-replica-affinity   | main   |
-pontiki-ab/offgrid                     | main   | chart-lock
-pontiki-ab/offgrid-private             | main   | chart-lock
-pontiki-ab/pgsandbox                   | main   |
-yama6a/php-glyph-ocr                   | main   |
-pontiki-ab/pi5-k8s-sample-app          | main   |
-pontiki-ab/pontiki-website             | main   |
-pontiki-ab/praxis                      | main   |
-pontiki-ab/reactkit                    | main   |
-pontiki-ab/smm-api                     | main   |
-pontiki-ab/smm-fe                      | main   |
-pontiki-ab/sparfyren-admin-fe          | main   |
-pontiki-ab/sparfyren-api               | main   |
-pontiki-ab/sparfyren-fe                | main   |
-yama6a/subtitle-toolbox-go             | main   |
-yama6a/subtitle-toolbox-php            | master |
-pontiki-ab/tales-ingest                | main   |
-yama6a/tagesschau-reader               | main   |
-yama6a/talos-raspberry-pi5             | main   |
-pontiki-ab/talos-raspberry-pi5-cluster | main   |
+alerts-api                  | main   |
+alerts-fe                   | main   |
+bolan-admin-fe              | master |
+bolan-api                   | main   |
+bolan-fe                    | master |
+claudetainer                | main   |
+gha-status-exporter         | main   |
+gokit                       | main   |
+gooodlet-admin-fe           | main   |
+gooodlet-api                | main   |
+gooodlet-desktop            | main   |
+gooodlet-fe                 | main   |
+longhorn-replica-affinity   | main   |
+offgrid                     | main   | chart-lock
+offgrid-private             | main   | chart-lock
+pgsandbox                   | main   |
+pi5-k8s-sample-app          | main   |
+pontiki-website             | main   |
+praxis                      | main   |
+reactkit                    | main   |
+smm-api                     | main   |
+smm-fe                      | main   |
+sparfyren-admin-fe          | main   |
+sparfyren-api               | main   |
+sparfyren-fe                | main   |
+tales-ingest                | main   |
+talos-raspberry-pi5-cluster | main   |
 '
 
 MODE=apply
@@ -153,6 +147,7 @@ while IFS='|' read -r repo branch allowed; do
   if [[ -z $repo ]]; then
     continue
   fi
+  repo=$ORG/$repo
   branch=$(trim "$branch")
   allowed=$(trim "${allowed-}")
 

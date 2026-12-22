@@ -846,10 +846,17 @@ docker and helm.
 
 ### `scripts/repo-settings.sh`
 
-Applies merge, security and branch-protection settings to every repo from the table at the top of
-the script. Each row names its repo as `owner/repo`, so the table can mix a user and an
-organization. Needs `jq` and `gh` as a repo admin. A repo in the table that does not exist yet gets
-the line `missing, skipped` in every mode, and the script goes on.
+Applies the merge settings of every pontiki-ab repo from the table at the top of the script. It
+also keeps the org rulesets that protect each default branch:
+
+- `default branch`: no deletion and no force push, in every repo.
+- `linear history`: in every repo without merge commits.
+- `check: <context>`: requires that status check in every repo whose `required-checks` property
+  holds it. The script sets the property from the table, so a new check needs no new ruleset by
+  hand.
+
+A new repo gets the first two rulesets as soon as it exists. Needs `jq` and `gh` as an org admin.
+Personal repos of yama6a are in `yama6a/repo-settings`.
 
 ```bash
 scripts/repo-settings.sh --dry-run   # print every call
@@ -859,10 +866,9 @@ scripts/repo-settings.sh --verify    # intended vs actual, exit 1 on mismatch
 
 ### `scripts/rollout-renovate-caller.sh`
 
-Renders `templates/renovate.yaml` per repo from the table at the top of the script. Each row
-names its repo as `owner/repo`. Where the
-repo's `.github/workflows/renovate.yaml` differs, it opens an auto-merged PR with the rendered file.
-Same flags as `repo-settings.sh`.
+Renders `templates/renovate.yaml` per pontiki-ab repo from the table at the top of the script.
+Where the repo's `.github/workflows/renovate.yaml` differs, it opens an auto-merged PR with the
+rendered file. Same flags as `repo-settings.sh`.
 
 ## Templates
 

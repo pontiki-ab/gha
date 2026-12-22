@@ -15,13 +15,14 @@ gha holds the shared workflows, composite actions and Renovate presets; `v2` is 
 | `.editorconfig` | none |
 | LICENSE | MIT, `Copyright (c) 2026 yama6a`, in every public repo; praxis carries a proprietary notice |
 | merges | squash only, offgrid-private also merge commits; squash title `PR_TITLE`, body `BLANK`; head branch deleted on merge |
-| auto-merge | on, with branch protection requiring the checks below, `strict: false`, no reviews |
-| Dependabot alerts | off; Renovate is the update path |
-| secret scanning | on with push protection in every public repo; a private repo needs Team, the plan here is Pro |
+| auto-merge | on. The org rulesets require the checks below, `strict: false`, no reviews |
+| branch protection | org rulesets on the default branch: no deletion, no force push, linear history except in offgrid-private, and the checks of the repo's `required-checks` property |
+| Dependabot | off. Renovate is the update path |
+| secret scanning | on with push protection in every public repo. A private repo needs a paid licence |
 | commits | signed, one-line subject |
 | workflows | `GITHUB_TOKEN` in the `env:` of the step that uses it, never in workflow or job `env:`. `actions/checkout` with `persist-credentials: false`, unless a later step pushes with git. Checked by `actions/workflow-security` |
 
-Applied by `scripts/repo-settings.sh`, not by hand. Its table names each repo as `owner/repo`.
+Applied by `scripts/repo-settings.sh`, not by hand. The org security configurations `Public repos` and `Private repos` set Dependabot and secret scanning. Personal repos of yama6a get the same settings from `yama6a/repo-settings`.
 
 ## Required-check names
 

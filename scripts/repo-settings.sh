@@ -1,62 +1,62 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# owner/repo | default branch | merge commits | visibility | required status check contexts
+# Sets the merge settings and the required checks of every pontiki-ab repo, and keeps the org
+# rulesets that protect their default branches. Personal repos of yama6a use yama6a/repo-settings.
+
+ORG=pontiki-ab
+PROPERTY=required-checks
+
+# repo | merge commits | required status check contexts
 # Contexts carry spaces and slashes, so fields are pipe-separated, contexts comma-separated.
 REPOS='
-yama6a/airlock                         | main   | false | public  | shell,yaml,smoke,build
-pontiki-ab/alerts-api                  | main   | false | private | go / go
-pontiki-ab/alerts-fe                   | main   | false | private | node / node
-pontiki-ab/bolan-admin-fe              | master | false | private | node / node
-pontiki-ab/bolan-api                   | main   | false | private | go / go
-pontiki-ab/bolan-fe                    | master | false | private | node / node,e2e / e2e
-pontiki-ab/claudetainer                | main   | false | public  | go / go,shell,yaml,build-amd64,build-arm64
-yama6a/codarr                          | main   | false | public  | go / go,node / node
-pontiki-ab/gha                         | main   | false | public  | yaml,renovate-presets,kubeconform,shell-checks,hadolint,helm-chart-checks
-pontiki-ab/gha-status-exporter         | main   | false | public  | release label,go / go,chart,yaml
-yama6a/go-glyph-ocr                    | main   | false | public  | release label,version check,go / go,amd64,fuzz,yaml
-pontiki-ab/gokit                       | main   | false | public  | release label,go / go
-pontiki-ab/gooodlet-admin-fe           | main   | false | private | node / node
-pontiki-ab/gooodlet-api                | main   | false | private | go / go
-pontiki-ab/gooodlet-desktop            | main   | false | private | go,node / node
-pontiki-ab/gooodlet-fe                 | main   | false | private | node / node
-pontiki-ab/longhorn-replica-affinity   | main   | false | public  | release label,go / go,chart,yaml
-pontiki-ab/offgrid                     | main   | false | public  | ci
-pontiki-ab/offgrid-private             | main   | true  | private | ci
-yama6a/php-glyph-ocr                   | main   | false | public  | release label,php / php,yaml
-pontiki-ab/pgsandbox                   | main   | false | public  | release label,go / go
-pontiki-ab/pi5-k8s-sample-app          | main   | false | public  | go / go
-pontiki-ab/pontiki-website             | main   | false | private | node / node,links
-pontiki-ab/praxis                      | main   | false | private | node / node
-pontiki-ab/reactkit                    | main   | false | public  | release label,node / node
-pontiki-ab/smm-api                     | main   | false | private | go / go
-pontiki-ab/smm-fe                      | main   | false | private | node / node
-pontiki-ab/sparfyren-admin-fe          | main   | false | private | node / node
-pontiki-ab/sparfyren-api               | main   | false | private | go / go
-pontiki-ab/sparfyren-backfill          | main   | false | private |
-pontiki-ab/sparfyren-fe                | main   | false | private | node / node,e2e / e2e
-yama6a/subtitle-toolbox-php            | master | false | public  | release label,php / php,tesseract,yaml
-yama6a/subtitle-toolbox-go             | main   | false | public  | release label,version check,gorelease,go / go,cross-compile,fuzz,bench,smoke,docker / docker,docker-tesseract / docker,tesseract,shell,yaml
-yama6a/tagesschau-reader               | main   | false | public  | node / node
-pontiki-ab/tales-corpus                | main   | false | private |
-pontiki-ab/tales-ingest                | main   | false | private |
-yama6a/talos-raspberry-pi5             | main   | false | public  | shell,yaml,main-is-green,preflight
-pontiki-ab/talos-raspberry-pi5-cluster | main   | false | public  | shell,yaml
+alerts-api                  | false | go / go
+alerts-fe                   | false | node / node
+bolan-admin-fe              | false | node / node
+bolan-api                   | false | go / go
+bolan-fe                    | false | node / node,e2e / e2e
+claudetainer                | false | go / go,shell,yaml,build-amd64,build-arm64
+gha                         | false | yaml,renovate-presets,kubeconform,shell-checks,hadolint,helm-chart-checks
+gha-status-exporter         | false | release label,go / go,chart,yaml
+gokit                       | false | release label,go / go
+gooodlet-admin-fe           | false | node / node
+gooodlet-api                | false | go / go
+gooodlet-desktop            | false | go,node / node
+gooodlet-fe                 | false | node / node
+longhorn-replica-affinity   | false | release label,go / go,chart,yaml
+offgrid                     | false | ci
+offgrid-private             | true  | ci
+pgsandbox                   | false | release label,go / go
+pi5-k8s-sample-app          | false | go / go
+pontiki-website             | false | node / node,links
+praxis                      | false | node / node
+reactkit                    | false | release label,node / node
+smm-api                     | false | go / go
+smm-fe                      | false | node / node
+sparfyren-admin-fe          | false | node / node
+sparfyren-api               | false | go / go
+sparfyren-backfill          | false |
+sparfyren-fe                | false | node / node,e2e / e2e
+tales-corpus                | false |
+tales-ingest                | false |
+talos-raspberry-pi5-cluster | false | shell,yaml
 '
 
 MODE=apply
 CONTEXTS=()
 ROWS=()
-REPO=
+NAMES=()
+MERGES=()
+CHECKS=()
 
 usage() {
-  cat << 'EOF'
+  cat << 'EOF2'
 usage: scripts/repo-settings.sh [--dry-run | --verify]
 
   (no flag)   apply the settings in the table at the top of this script
   --dry-run   print every gh api call instead of running the writes
   --verify    read the settings back and print intended vs actual, exit 1 on any mismatch
-EOF
+EOF2
 }
 
 trim() {
@@ -75,10 +75,6 @@ split_contexts() {
       CONTEXTS+=("$item")
     fi
   done <<< "${raw//,/$'\n'}"
-}
-
-join_sorted_contexts() {
-  printf '%s\n' "${CONTEXTS[@]}" | LC_ALL=C sort | paste -sd, -
 }
 
 show() {
@@ -106,6 +102,54 @@ api_write_json() {
   printf '%s' "$json" | gh api "$@" --input - > /dev/null
 }
 
+cmp_field() {
+  if [[ $2 != "$3" ]]; then
+    ROWS+=("$(printf '%-36s %-44s %-26s %s' "$REPO" "$1" "$2" "$3")")
+  fi
+}
+
+report() {
+  if [[ ${#ROWS[@]} -eq 0 ]]; then
+    printf '%-36s ok\n' "$REPO"
+    return 0
+  fi
+  printf '%s\n' "${ROWS[@]}"
+  ROWS=()
+  return 1
+}
+
+read_table() {
+  local repo merge contexts
+  while IFS='|' read -r repo merge contexts; do
+    repo=$(trim "$repo")
+    if [[ -n $repo ]]; then
+      NAMES+=("$repo")
+      MERGES+=("$(trim "$merge")")
+      CHECKS+=("$(trim "$contexts")")
+    fi
+  done <<< "$REPOS"
+}
+
+# Every context in the table, one per line, sorted. Each one gets a property value and a ruleset.
+all_contexts() {
+  local c
+  for c in "${CHECKS[@]}"; do
+    split_contexts "$c"
+    if [[ ${#CONTEXTS[@]} -gt 0 ]]; then
+      printf '%s\n' "${CONTEXTS[@]}"
+    fi
+  done | LC_ALL=C sort -u
+}
+
+merge_commit_repos() {
+  local i
+  for i in "${!NAMES[@]}"; do
+    if [[ ${MERGES[$i]} == true ]]; then
+      printf '%s\n' "${NAMES[$i]}"
+    fi
+  done
+}
+
 repo_json() {
   jq -n --argjson merge "$1" '{
     allow_squash_merge: true,
@@ -118,129 +162,140 @@ repo_json() {
   }'
 }
 
-secret_scanning_json() {
-  jq -n '{
-    security_and_analysis: {
-      secret_scanning: {status: "enabled"},
-      secret_scanning_push_protection: {status: "enabled"}
-    }
-  }'
+property_value_json() {
+  jq -n --arg repo "$1" --arg prop "$PROPERTY" --args '{
+    repository_names: [$repo],
+    properties: [{property_name: $prop, value: (if $ARGS.positional == [] then null else $ARGS.positional end)}]
+  }' "${@:2}"
 }
 
-protection_json() {
-  local linear=$1
-  shift
-  # required_pull_request_reviews and restrictions must be present even as null, or the API 422s.
-  # strict:false keeps auto-merge from needing a rebase round-trip, and no reviews lets auto-merge
-  # fire on green checks for a solo owner.
-  jq -n --argjson linear "$linear" --args '{
-    required_status_checks: {strict: false, contexts: $ARGS.positional},
-    enforce_admins: false,
-    required_pull_request_reviews: null,
-    restrictions: null,
-    required_linear_history: $linear,
-    allow_force_pushes: false,
-    allow_deletions: false,
-    block_creations: false,
-    required_conversation_resolution: false,
-    lock_branch: false,
-    allow_fork_syncing: false
+schema_json() {
+  jq -n --args '{
+    value_type: "multi_select",
+    required: false,
+    description: "Status checks a PR must pass to merge into the default branch. Set by scripts/repo-settings.sh in pontiki-ab/gha.",
+    allowed_values: $ARGS.positional,
+    values_editable_by: "org_actors"
   }' "$@"
 }
 
-# Only a 404 counts as missing, and any other error fails later at the first call. GitHub also
-# answers 404 for a private repo the login cannot see.
-repo_missing() {
-  local out
-  if out=$(gh api "repos/$1" --silent 2>&1); then
-    return 1
-  fi
-  [[ $out == *'(HTTP 404)'* ]]
+# Org admins may bypass, as a classic protection without enforce_admins allowed before.
+ruleset_json() {
+  local name=$1 conditions=$2 rules=$3
+  jq -n --arg name "$name" --argjson cond "$conditions" --argjson rules "$rules" '{
+    name: $name,
+    target: "branch",
+    enforcement: "active",
+    bypass_actors: [{actor_id: 1, actor_type: "OrganizationAdmin", bypass_mode: "always"}],
+    conditions: ({ref_name: {include: ["~DEFAULT_BRANCH"], exclude: []}} + $cond),
+    rules: $rules
+  }'
 }
 
-main_ruleset_ids() {
-  local out
-  # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  if ! out=$(gh api "repos/$1/rulesets" \
-    --jq '[.[] | select(.name == "main") | .id | tostring] | join(" ")' 2> /dev/null); then
-    out=
-  fi
-  printf '%s' "$out"
+# One ruleset per line: the base rules for every repo, linear history for every repo without merge
+# commits, and one required check per context, for the repos whose property holds it.
+desired_rulesets() {
+  local context
+  ruleset_json 'default branch' \
+    '{"repository_name": {"include": ["~ALL"], "exclude": []}}' \
+    '[{"type": "deletion"}, {"type": "non_fast_forward"}]' | jq -c .
+  ruleset_json 'linear history' \
+    "$(merge_commit_repos | jq -R . | jq -s '{repository_name: {include: ["~ALL"], exclude: .}}')" \
+    '[{"type": "required_linear_history"}]' | jq -c .
+  while IFS= read -r context; do
+    ruleset_json "check: $context" \
+      "$(jq -n --arg p "$PROPERTY" --arg v "$context" \
+        '{repository_property: {include: [{name: $p, property_values: [$v], source: "custom"}], exclude: []}}')" \
+      "$(jq -n --arg v "$context" '[{type: "required_status_checks", parameters: {
+          strict_required_status_checks_policy: false,
+          do_not_enforce_on_create: false,
+          required_status_checks: [{context: $v}]}}]')" | jq -c .
+  done < <(all_contexts)
 }
 
-disable_vulnerability_alerts() {
-  local repo=$1 out
-  if [[ $MODE == dry-run ]]; then
-    show -X DELETE "repos/$repo/vulnerability-alerts"
-    return 0
-  fi
-  if out=$(gh api -X DELETE "repos/$repo/vulnerability-alerts" 2>&1); then
-    return 0
-  fi
-  case $out in
-    *404*) return 0 ;;
-    *)
-      printf '%s\n' "$out" >&2
-      return 1
-      ;;
-  esac
+# The fields a ruleset is compared on. The API adds defaults that the script does not set.
+ruleset_shape() {
+  jq -S -c '{
+    enforcement,
+    bypass: [.bypass_actors[] | {actor_id, actor_type, bypass_mode}],
+    ref: .conditions.ref_name.include,
+    names: (.conditions.repository_name // null | if . then {include, exclude: (.exclude | sort)} else null end),
+    property: [.conditions.repository_property.include[]? | {name, property_values}],
+    rules: [.rules[] | {type, checks: [.parameters.required_status_checks[]?.context]}]
+  }'
 }
 
-delete_main_rulesets() {
-  local repo=$1 id ids
-  # The delete needs an id, so this read runs in dry-run too and prints what would be removed.
-  ids=$(main_ruleset_ids "$repo")
-  for id in $ids; do
-    printf 'ruleset named main: id %s\n' "$id"
-    api_write -X DELETE "repos/$repo/rulesets/$id"
+org_ruleset_ids() {
+  gh api --paginate "orgs/$ORG/rulesets" --jq '.[] | [.name, (.id | tostring)] | @tsv'
+}
+
+has_classic_protection() {
+  gh api "repos/$ORG/$1/branches/$2/protection" --silent > /dev/null 2>&1
+}
+
+apply_rulesets() {
+  local existing json name id
+  existing=$(org_ruleset_ids)
+  while IFS= read -r json; do
+    name=$(jq -r .name <<< "$json")
+    id=$(awk -F'\t' -v n="$name" '$1 == n { print $2 }' <<< "$existing")
+    if [[ -n $id ]]; then
+      api_write_json "$json" -X PUT "orgs/$ORG/rulesets/$id"
+    else
+      api_write_json "$json" -X POST "orgs/$ORG/rulesets"
+    fi
+  done < <(desired_rulesets)
+}
+
+# A check that left the table leaves its ruleset behind. Only rulesets named "check: " are the
+# script's to delete.
+delete_stale_rulesets() {
+  local wanted name id
+  wanted=$(desired_rulesets | jq -r .name)
+  while IFS=$'\t' read -r name id; do
+    if [[ $name == 'check: '* ]] && ! grep -qxF "$name" <<< "$wanted"; then
+      printf 'stale ruleset %s\n' "$name"
+      api_write -X DELETE "orgs/$ORG/rulesets/$id"
+    fi
+  done < <(org_ruleset_ids)
+}
+
+apply_all() {
+  local i repo branch current
+  # A repo can only hold allowed values, so the schema gains new values before the repos change,
+  # and loses old ones after.
+  current=$(gh api "orgs/$ORG/properties/schema/$PROPERTY" --jq '.allowed_values[]' 2> /dev/null || true)
+  mapfile -t CONTEXTS < <(printf '%s\n%s\n' "$current" "$(all_contexts)" | grep . | LC_ALL=C sort -u)
+  api_write_json "$(schema_json "${CONTEXTS[@]}")" -X PUT "orgs/$ORG/properties/schema/$PROPERTY"
+
+  for i in "${!NAMES[@]}"; do
+    repo=${NAMES[$i]}
+    printf '== %s\n' "$repo"
+    api_write_json "$(repo_json "${MERGES[$i]}")" -X PATCH "repos/$ORG/$repo"
+    split_contexts "${CHECKS[$i]}"
+    api_write_json "$(property_value_json "$repo" "${CONTEXTS[@]}")" -X PATCH "orgs/$ORG/properties/values"
   done
-}
 
-apply_repo() {
-  local repo=$1 branch=$2 merge=$3 vis=$4 linear
-  if [[ $merge == true ]]; then
-    linear=false
-  else
-    linear=true
-  fi
+  apply_rulesets
 
-  printf '== %s\n' "$repo"
-  api_write_json "$(repo_json "$merge")" -X PATCH "repos/$repo"
-  disable_vulnerability_alerts "$repo"
-  # A private repo on a Pro plan reads back security_and_analysis: null; Secret Protection is
-  # Team and Enterprise only.
-  if [[ $vis == public ]]; then
-    api_write_json "$(secret_scanning_json)" -X PATCH "repos/$repo"
-  fi
-  api_write_json "$(protection_json "$linear" "${CONTEXTS[@]}")" \
-    -X PUT "repos/$repo/branches/$branch/protection"
-  # A classic protection and a ruleset both apply as their union, which is stricter than the
-  # protection above and blocks auto-merge.
-  delete_main_rulesets "$repo"
-}
+  # The rulesets replace the classic protection, so it goes only once they exist.
+  for repo in "${NAMES[@]}"; do
+    branch=$(gh api "repos/$ORG/$repo" --jq .default_branch)
+    if has_classic_protection "$repo" "$branch"; then
+      printf 'classic protection on %s\n' "$repo"
+      api_write -X DELETE "repos/$ORG/$repo/branches/$branch/protection"
+    fi
+  done
 
-cmp_field() {
-  local name=$1 want=$2 got=$3
-  if [[ $want == "$got" ]]; then
-    return 0
-  fi
-  ROWS+=("$(printf '%-36s %-44s %-26s %s' "$REPO" "$name" "$want" "$got")")
+  delete_stale_rulesets
+  mapfile -t CONTEXTS < <(all_contexts)
+  api_write_json "$(schema_json "${CONTEXTS[@]}")" -X PUT "orgs/$ORG/properties/schema/$PROPERTY"
 }
 
 verify_repo() {
-  local repo=$1 branch=$2 merge=$3 vis=$4 linear
-  local settings prot alerts rulesets
-  local p_strict p_admins p_linear p_force p_delete p_block p_conv p_lock p_fork p_reviews p_restr
-
-  if [[ $merge == true ]]; then
-    linear=false
-  else
-    linear=true
-  fi
+  local repo=$1 merge=$2 settings branch
   REPO=$repo
-  ROWS=()
-
-  settings=$(gh api "repos/$repo")
+  settings=$(gh api "repos/$ORG/$repo")
   cmp_field allow_squash_merge true "$(jq -r '.allow_squash_merge' <<< "$settings")"
   cmp_field allow_merge_commit "$merge" "$(jq -r '.allow_merge_commit' <<< "$settings")"
   cmp_field allow_rebase_merge false "$(jq -r '.allow_rebase_merge' <<< "$settings")"
@@ -248,65 +303,44 @@ verify_repo() {
   cmp_field delete_branch_on_merge true "$(jq -r '.delete_branch_on_merge' <<< "$settings")"
   cmp_field squash_merge_commit_title PR_TITLE "$(jq -r '.squash_merge_commit_title' <<< "$settings")"
   cmp_field squash_merge_commit_message BLANK "$(jq -r '.squash_merge_commit_message' <<< "$settings")"
-  cmp_field visibility "$vis" "$(jq -r '.visibility' <<< "$settings")"
-  cmp_field default_branch "$branch" "$(jq -r '.default_branch' <<< "$settings")"
-
-  if [[ $vis == public ]]; then
-    cmp_field secret_scanning enabled \
-      "$(jq -r '.security_and_analysis.secret_scanning.status // "none"' <<< "$settings")"
-    cmp_field secret_scanning_push_protection enabled \
-      "$(jq -r '.security_and_analysis.secret_scanning_push_protection.status // "none"' <<< "$settings")"
+  cmp_field "$PROPERTY" "$(printf '%s\n' "${CONTEXTS[@]}" | grep . | LC_ALL=C sort | paste -sd, - | sed 's/^$/none/')" \
+    "$(gh api "repos/$ORG/$repo/properties/values" | jq -r --arg p "$PROPERTY" \
+      '[.[] | select(.property_name == $p) | .value // [] | if type == "array" then .[] else . end]
+        | sort | join(",") | if . == "" then "none" else . end')"
+  branch=$(jq -r .default_branch <<< "$settings")
+  if has_classic_protection "$repo" "$branch"; then
+    cmp_field 'classic branch protection' none present
   fi
+  report
+}
 
-  if gh api "repos/$repo/vulnerability-alerts" > /dev/null 2>&1; then
-    alerts=enabled
-  else
-    alerts=disabled
-  fi
-  cmp_field vulnerability_alerts disabled "$alerts"
-
-  # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  if ! prot=$(gh api "repos/$repo/branches/$branch/protection" 2> /dev/null); then
-    cmp_field protection configured none
-  else
-    read -r p_strict p_admins p_linear p_force p_delete p_block p_conv p_lock p_fork p_reviews p_restr \
-      <<< "$(jq -r '[ (if .required_status_checks then .required_status_checks.strict else "none" end),
-          .enforce_admins.enabled,
-          .required_linear_history.enabled,
-          .allow_force_pushes.enabled,
-          .allow_deletions.enabled,
-          .block_creations.enabled,
-          .required_conversation_resolution.enabled,
-          .lock_branch.enabled,
-          .allow_fork_syncing.enabled,
-          (if .required_pull_request_reviews then "set" else "null" end),
-          (if .restrictions then "set" else "null" end)
-        ] | map(tostring) | join(" ")' <<< "$prot")"
-
-    cmp_field protection.strict false "$p_strict"
-    cmp_field protection.contexts "$(join_sorted_contexts | sed 's/^$/none/')" \
-      "$(jq -r '(.required_status_checks.contexts // []) | sort | join(",") | if . == "" then "none" else . end' <<< "$prot")"
-    cmp_field protection.enforce_admins false "$p_admins"
-    cmp_field protection.required_pull_request_reviews null "$p_reviews"
-    cmp_field protection.restrictions null "$p_restr"
-    cmp_field protection.required_linear_history "$linear" "$p_linear"
-    cmp_field protection.allow_force_pushes false "$p_force"
-    cmp_field protection.allow_deletions false "$p_delete"
-    cmp_field protection.block_creations false "$p_block"
-    cmp_field protection.required_conversation_resolution false "$p_conv"
-    cmp_field protection.lock_branch false "$p_lock"
-    cmp_field protection.allow_fork_syncing false "$p_fork"
-  fi
-
-  rulesets=$(main_ruleset_ids "$repo")
-  cmp_field 'rulesets named main' none "${rulesets:-none}"
-
-  if [[ ${#ROWS[@]} -eq 0 ]]; then
-    printf '%-36s ok\n' "$repo"
-    return 0
-  fi
-  printf '%s\n' "${ROWS[@]}"
-  return 1
+verify_org() {
+  local existing wanted json name id want got failed=0
+  REPO="org $ORG"
+  existing=$(org_ruleset_ids)
+  wanted=$(desired_rulesets | jq -r .name)
+  while IFS= read -r json; do
+    name=$(jq -r .name <<< "$json")
+    id=$(awk -F'\t' -v n="$name" '$1 == n { print $2 }' <<< "$existing")
+    if [[ -z $id ]]; then
+      cmp_field "ruleset $name" present missing
+      continue
+    fi
+    want=$(ruleset_shape <<< "$json")
+    got=$(gh api "orgs/$ORG/rulesets/$id" | ruleset_shape)
+    if [[ $want != "$got" ]]; then
+      cmp_field "ruleset $name" "$want" "$got"
+    fi
+  done < <(desired_rulesets)
+  while IFS=$'\t' read -r name id; do
+    if [[ $name == 'check: '* ]] && ! grep -qxF "$name" <<< "$wanted"; then
+      cmp_field "ruleset $name" absent present
+    fi
+  done <<< "$existing"
+  cmp_field "$PROPERTY allowed values" "$(all_contexts | paste -sd, -)" \
+    "$(gh api "orgs/$ORG/properties/schema/$PROPERTY" --jq '.allowed_values | sort | join(",")' 2> /dev/null || echo none)"
+  report || failed=1
+  return "$failed"
 }
 
 case ${1-} in
@@ -323,32 +357,18 @@ case ${1-} in
     ;;
 esac
 
-if [[ $MODE == verify ]]; then
-  printf '%-36s %-44s %-26s %s\n' repo setting intended actual
+read_table
+
+if [[ $MODE != verify ]]; then
+  apply_all
+  exit 0
 fi
 
+printf '%-36s %-44s %-26s %s\n' repo setting intended actual
 failed=0
-while IFS='|' read -r repo branch merge vis contexts; do
-  repo=$(trim "$repo")
-  if [[ -z $repo ]]; then
-    continue
-  fi
-  branch=$(trim "$branch")
-  merge=$(trim "$merge")
-  vis=$(trim "$vis")
-  split_contexts "$contexts"
-
-  # The table may list a repo before it is created. The first run after its creation applies it.
-  if repo_missing "$repo"; then
-    printf '%-36s missing, skipped\n' "$repo"
-    continue
-  fi
-
-  if [[ $MODE == verify ]]; then
-    verify_repo "$repo" "$branch" "$merge" "$vis" || failed=1
-  else
-    apply_repo "$repo" "$branch" "$merge" "$vis"
-  fi
-done <<< "$REPOS"
-
+verify_org || failed=1
+for i in "${!NAMES[@]}"; do
+  split_contexts "${CHECKS[$i]}"
+  verify_repo "${NAMES[$i]}" "${MERGES[$i]}" || failed=1
+done
 exit "$failed"
