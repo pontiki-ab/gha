@@ -214,10 +214,11 @@ desired_rulesets() {
 }
 
 # The fields a ruleset is compared on. The API adds defaults that the script does not set.
+# GitHub stores the OrganizationAdmin bypass with actor_id null, whatever the request sent.
 ruleset_shape() {
   jq -S -c '{
     enforcement,
-    bypass: [.bypass_actors[] | {actor_id, actor_type, bypass_mode}],
+    bypass: [.bypass_actors[] | {actor_type, bypass_mode} + (if .actor_type == "OrganizationAdmin" then {} else {actor_id} end)],
     ref: .conditions.ref_name.include,
     names: (.conditions.repository_name // null | if . then {include, exclude: (.exclude | sort)} else null end),
     property: [.conditions.repository_property.include[]? | {name, property_values}],
