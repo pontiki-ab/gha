@@ -1,4 +1,4 @@
-# Consumers pin yama6a/gha@v2, so main only reaches them once the tag moves.
+# Consumers pin pontiki-ab/gha@v2, so main only reaches them once the tag moves.
 name: move-v2
 
 on:

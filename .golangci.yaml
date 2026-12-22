@@ -1,4 +1,4 @@
-# Canonical config for every yama6a Go repo. go-ci.yaml fetches it at the reusable
+# Canonical config for every pontiki-ab and yama6a Go repo. go-ci.yaml fetches it at the reusable
 # workflow's own SHA; a repo adds to it through .golangci.local.yaml, never by
 # keeping its own copy of this file.
 version: "2"
@@ -112,9 +112,9 @@ linters:
     # package, so pgsandbox, whose API lives in its root, is listed twice.
     wrapcheck:
       ignore-package-globs:
-        - github.com/yama6a/gokit/**
-        - github.com/yama6a/pgsandbox
-        - github.com/yama6a/pgsandbox/**
+        - github.com/pontiki-ab/gokit/**
+        - github.com/pontiki-ab/pgsandbox
+        - github.com/pontiki-ab/pgsandbox/**
   exclusions:
     generated: lax
     presets:

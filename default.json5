@@ -1,6 +1,7 @@
 {
-  // Shared Renovate base for yama6a repos. Extend it with "github>yama6a/gha:default.json5".
-  // The filename is spelled out because the bare "github>yama6a/gha" form only ever looks for
+  // Shared Renovate base for pontiki-ab and yama6a repos.
+  // Extend it with "github>pontiki-ab/gha:default.json5".
+  // The filename is spelled out because the bare "github>pontiki-ab/gha" form only ever looks for
   // default.json, and a .json file carrying comments is deprecated.
   // Repo-specific rules go in the repo's own renovate.json5: extends resolves first, so a local
   // packageRule appended after this one wins on any key it sets.

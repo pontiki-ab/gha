@@ -1,8 +1,8 @@
 GO_LINT_CONFIG     ?= .build/golangci.yaml
-CANONICAL_LINT_URL := https://raw.githubusercontent.com/yama6a/gha/v2/.golangci.yaml
-GOVULNCHECK_URL    := https://raw.githubusercontent.com/yama6a/gha/v2/scripts/govulncheck.sh
-OPENAPI_REQ_URL    := https://raw.githubusercontent.com/yama6a/gha/v2/scripts/openapi-required.sh
-IMAGE              ?= ghcr.io/yama6a/myapp
+CANONICAL_LINT_URL := https://raw.githubusercontent.com/pontiki-ab/gha/v2/.golangci.yaml
+GOVULNCHECK_URL    := https://raw.githubusercontent.com/pontiki-ab/gha/v2/scripts/govulncheck.sh
+OPENAPI_REQ_URL    := https://raw.githubusercontent.com/pontiki-ab/gha/v2/scripts/openapi-required.sh
+IMAGE              ?= ghcr.io/pontiki-ab/myapp
 BINARY             ?= myapp
 CMD                ?= ./cmd/$(BINARY)
 DIST_ARCHES        ?= amd64 arm64

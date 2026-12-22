@@ -22,10 +22,10 @@ if [ "${#files[@]}" -eq 0 ]; then
 fi
 
 # third_party prints owner/repo of a uses: value, or nothing for a run: step, a local action, a
-# docker:// image or an action of GitHub or yama6a.
+# docker:// image or an action of GitHub or pontiki-ab.
 third_party() {
   case "$1" in
-    '' | actions/* | yama6a/* | ./* | \$/* | docker://*) ;;
+    '' | actions/* | pontiki-ab/* | ./* | \$/* | docker://*) ;;
     *)
       local owner=${1%%/*} rest=${1#*/}
       rest=${rest%%@*}

@@ -1,5 +1,5 @@
 {
-  // npm repos. Extend it with "github>yama6a/gha:node.json5", alongside the default preset.
+  // npm repos. Extend it with "github>pontiki-ab/gha:node.json5", alongside the default preset.
   // Only peer-coupled majors and version holds live here: a lone bump of either half fails `npm ci`
   // with ERESOLVE, so they have to travel in one PR. A hold that applies to one repo only belongs
   // in that repo's own config, not here.

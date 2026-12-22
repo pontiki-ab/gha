@@ -1,8 +1,7 @@
 # gha
 
-> **Moved.** This repo is now [pontiki-ab/gha](https://github.com/pontiki-ab/gha). Call `pontiki-ab/gha/...@v2`. This copy gets no more changes.
-
-Shared GitHub Actions workflows, composite actions and Renovate presets for yama6a repos.
+Shared GitHub Actions workflows, composite actions and Renovate presets for pontiki-ab and
+yama6a repos.
 Pin every `uses:` to `@v2`. How the repos themselves are set up is in
 [ORG_CONVENTIONS.md](ORG_CONVENTIONS.md).
 
@@ -42,7 +41,7 @@ the canonical `.golangci.yaml` from this repo, `actions/validate-renovate-config
 ```yaml
 jobs:
   go:
-    uses: yama6a/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
 ```
 
 The `check` mode never uses `-race`. Every Go repo runs the race tests weekly through `race.yaml` below. A
@@ -84,7 +83,7 @@ permissions:
   contents: read
 jobs:
   go:
-    uses: yama6a/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
     with:
       mode: warm-cache
 ```
@@ -102,7 +101,7 @@ permissions:
   contents: read
 jobs:
   go:
-    uses: yama6a/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
     with:
       mode: race
 ```
@@ -162,7 +161,7 @@ longer reports as high or critical produces a warning, so the entries get cleane
 ```yaml
 jobs:
   node:
-    uses: yama6a/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2
     # with:
     #   working-directory: web
     #   build-env: |
@@ -189,7 +188,7 @@ can change freely.
 ```yaml
 jobs:
   php:
-    uses: yama6a/gha/.github/workflows/php-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/php-ci.yaml@v2
     # with:
     #   php-versions: '["8.4", "8.5"]'
     #   extensions: gd, imagick
@@ -209,7 +208,7 @@ Required check is the gate job, `e2e / e2e`. Shards are not required, so `shards
 ```yaml
 jobs:
   node:
-    uses: yama6a/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2
     with:
       build-env: |
         NEXT_PUBLIC_USE_MOCK_DATA=true
@@ -219,7 +218,7 @@ jobs:
         !.next/standalone
   e2e:
     needs: node
-    uses: yama6a/gha/.github/workflows/playwright-e2e.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/playwright-e2e.yaml@v2
     with:
       shards: '[1, 2]'
 ```
@@ -250,14 +249,14 @@ permissions:
 
 jobs:
   build-push:
-    uses: yama6a/gha/.github/workflows/docker-build-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@v2
     with:
       dockerfile: .build/Dockerfile
 
   deploy:
     needs: build-push
     permissions: {}
-    uses: yama6a/gha/.github/workflows/deploy-gitops.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/deploy-gitops.yaml@v2
     with:
       tag: ${{ needs.build-push.outputs.version }}
       values-path: argo_apps/workloads/charts/myapp/values.yaml
@@ -292,7 +291,7 @@ on every release.
 ```yaml
 jobs:
   build-push:
-    uses: yama6a/gha/.github/workflows/docker-build-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@v2
     with:
       dockerfile: .build/Dockerfile
       runner: ubuntu-26.04-arm
@@ -327,7 +326,7 @@ and an optional smoke test against the image built for the runner. It needs only
 ```yaml
 jobs:
   docker:
-    uses: yama6a/gha/.github/workflows/docker-build-check.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-check.yaml@v2
     with:
       dockerfile: .build/Dockerfile
       smoke-test: docker run --rm "$IMAGE" --version
@@ -371,7 +370,7 @@ permissions:
 
 jobs:
   release:
-    uses: yama6a/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
     with:
       tag-prefix: v  # a Go module or a chart; a PHP library leaves it out
 ```
@@ -388,7 +387,7 @@ build leaves no release behind. A Helm-chart repo does the same, as the
 ```yaml
 jobs:
   version:
-    uses: yama6a/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
     with:
       create-release: false
 
@@ -443,14 +442,14 @@ permissions:
 
 jobs:
   release:
-    uses: yama6a/gha/.github/workflows/npm-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/npm-release.yaml@v2
 ```
 
 The trusted publisher on npmjs.com, under the package's Settings:
 
 | field | value |
 |---|---|
-| Organization or user | `yama6a` |
+| Organization or user | the repo's owner, such as `pontiki-ab` |
 | Repository | the repo name, such as `reactkit` |
 | Workflow filename | the caller's file name, `release.yaml` above. npm checks the workflow that starts the run, not `npm-release.yaml` |
 | Environment name | empty |
@@ -460,7 +459,7 @@ The trusted publisher on npmjs.com, under the package's Settings:
   add the trusted publisher.
 - A new trusted publisher expires unless a publish through it succeeds within 2 days.
 - `repository.url` in `package.json` must name the GitHub repo, such as
-  `git+https://github.com/yama6a/reactkit.git`. npm rejects the publish otherwise.
+  `git+https://github.com/pontiki-ab/reactkit.git`. npm rejects the publish otherwise.
 
 ### `deploy-gitops.yaml`
 
@@ -477,7 +476,7 @@ release after a repo moves from `yama6a` to `pontiki-ab` also moves the image pa
 |---|---|
 | `tag` | required |
 | `values-path` | required; one path per line bumps several charts in one PR |
-| `target-repo` | `yama6a/offgrid-private`; the deploy PR targets its `main` branch |
+| `target-repo` | `pontiki-ab/offgrid-private`; the deploy PR targets its `main` branch |
 
 ### `renovate.yaml`
 
@@ -495,7 +494,7 @@ on:
 
 jobs:
   renovate:
-    uses: yama6a/gha/.github/workflows/renovate.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@v2
     permissions:
       contents: read
     with:
@@ -517,20 +516,20 @@ relies on changes.
 
 | preset | extends | contents |
 |---|---|---|
-| `default.json5` | `github>yama6a/gha:default.json5` | `config:recommended`, dashboard, digest pinning, grouped non-majors on native auto-merge, lock file maintenance on every run, majors labelled `dep-major` and replacements `dep-swap`, neither auto-merged |
-| `go.json5` | `github>yama6a/gha:go.json5` | `gomodTidy`, import-path rewrites, `go` directive bumps, strict constraints |
-| `node.json5` | `github>yama6a/gha:node.json5` | vite, eslint and node major groups, typescript below 7, `engines` ignored, `allow-remote=all` for npm 12 |
-| `php.json5` | `github>yama6a/gha:php.json5` | the `php` constraint in `composer.json` left alone |
+| `default.json5` | `github>pontiki-ab/gha:default.json5` | `config:recommended`, dashboard, digest pinning, grouped non-majors on native auto-merge, lock file maintenance on every run, majors labelled `dep-major` and replacements `dep-swap`, neither auto-merged |
+| `go.json5` | `github>pontiki-ab/gha:go.json5` | `gomodTidy`, import-path rewrites, `go` directive bumps, strict constraints |
+| `node.json5` | `github>pontiki-ab/gha:node.json5` | vite, eslint and node major groups, typescript below 7, `engines` ignored, `allow-remote=all` for npm 12 |
+| `php.json5` | `github>pontiki-ab/gha:php.json5` | the `php` constraint in `composer.json` left alone |
 
 ```json5
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["github>yama6a/gha:default.json5", "github>yama6a/gha:go.json5"],
+  extends: ["github>pontiki-ab/gha:default.json5", "github>pontiki-ab/gha:go.json5"],
   packageRules: [],  // only what is specific to this repo
 }
 ```
 
-Spell the filename out; the bare `github>yama6a/gha` form looks for `default.json`. Presets are
+Spell the filename out; the bare `github>pontiki-ab/gha` form looks for `default.json`. Presets are
 not tag-pinned: an edit reaches every repo on its next run, so dry-run a consumer first.
 
 ## Composite actions
@@ -542,7 +541,7 @@ Each is a step after `actions/checkout`.
 Pinned shellcheck 0.10.0 and `shfmt -d -i 2 -ci -bn -sr`. Policy lives in the repo's `.shellcheckrc`.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/shell-checks@v2
+- uses: pontiki-ab/gha/.github/actions/shell-checks@v2
   # with:
   #   paths: lib/shell/*.sh   # default discovers *.sh and bash-shebang files
 ```
@@ -553,7 +552,7 @@ yamllint with this repo's `.yamllint.yml` (a local one wins, and replaces it who
 actionlint, then `actions/workflow-security`. No inputs.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/yaml-checks@v2
+- uses: pontiki-ab/gha/.github/actions/yaml-checks@v2
 ```
 
 ### `actions/golangci-lint`
@@ -562,7 +561,7 @@ Installs the pinned golangci-lint into `/usr/local/bin` and runs nothing. go-ci 
 that cannot use go-ci uses it too, so its lint runs the same version. No inputs.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/golangci-lint@v2
+- uses: pontiki-ab/gha/.github/actions/golangci-lint@v2
 - run: make ci
 ```
 
@@ -574,7 +573,7 @@ minute, the action skips the lint with a warning, so a GitHub outage does not st
 finding still fails the step.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/hadolint@v2
+- uses: pontiki-ab/gha/.github/actions/hadolint@v2
   # with:
   #   dockerfiles: .build/Dockerfile   # default discovers Dockerfile* recursively
 ```
@@ -592,14 +591,14 @@ needs nothing more. No inputs.
   (`excessive-permissions`).
 - `token-scope.sh` warns where `GITHUB_TOKEN` sits in workflow-level or job-level `env:`, or goes
   to the `with:`, `env:` or `secrets:` of a third-party action or reusable workflow. A third-party
-  action is one outside `actions/` and `yama6a/`. `docker/login-action` may get it as `password`.
+  action is one outside `actions/` and `pontiki-ab/`. `docker/login-action` may get it as `password`.
 
 To silence one zizmor finding, put `# zizmor: ignore[<audit>]` on the flagged line, with the reason
 after it. In a `run: |` block a `#` line is shell, not YAML, so the comment goes after `run: |`. The
 config is shared and a repo cannot override it.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/workflow-security@v2
+- uses: pontiki-ab/gha/.github/actions/workflow-security@v2
 ```
 
 ### `actions/kubeconform`
@@ -608,7 +607,7 @@ Pinned kubeconform v0.6.7. With `paths` it validates them; without, it only inst
 resolved flags as `KUBECONFORM_ARGS` for a caller that pipes rendered YAML in.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/kubeconform@v2
+- uses: pontiki-ab/gha/.github/actions/kubeconform@v2
   with:
     paths: lib/k8s/*.yaml
 ```
@@ -629,7 +628,7 @@ with `--api-versions monitoring.coreos.com/v1`, so templates gated on the promet
 CRDs render too.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/helm-chart-checks@v2
+- uses: pontiki-ab/gha/.github/actions/helm-chart-checks@v2
   with:
     charts: |
       lib/helm/pg-cluster
@@ -661,7 +660,7 @@ needs:
 ```yaml
 jobs:
   version:
-    uses: yama6a/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
     with:
       tag-prefix: v
       create-release: false
@@ -669,7 +668,7 @@ jobs:
   image:
     needs: version
     if: needs.version.outputs.tag != ''
-    uses: yama6a/gha/.github/workflows/docker-build-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@v2
     with:
       dockerfile: .build/Dockerfile
       version: ${{ needs.version.outputs.tag }}
@@ -685,11 +684,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: yama6a/gha/.github/actions/helm-chart-release@v2
+      - uses: pontiki-ab/gha/.github/actions/helm-chart-release@v2
         with:
           chart: charts/myapp
           version: ${{ needs.version.outputs.tag }}
-      - uses: yama6a/gha/.github/actions/gh-release@v2
+      - uses: pontiki-ab/gha/.github/actions/gh-release@v2
         with:
           tag: ${{ needs.version.outputs.tag }}
           target: ${{ github.sha }}
@@ -710,7 +709,7 @@ Any other error fails at once. Needs `docker/setup-buildx-action` first. The sha
 workflows build through it.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/docker-build@v2
+- uses: pontiki-ab/gha/.github/actions/docker-build@v2
   with:
     platforms: linux/amd64,linux/arm64
     push: true
@@ -740,7 +739,7 @@ exists after all, it uploads only the missing files. The shared release workflow
 The release goes to the repo the workflow runs in, with `github.token` and the tag as its title.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/gh-release@v2
+- uses: pontiki-ab/gha/.github/actions/gh-release@v2
   with:
     tag: ${{ needs.version.outputs.tag }}
     target: ${{ github.sha }}
@@ -785,10 +784,10 @@ jobs:
     name: release label
     runs-on: ubuntu-26.04-arm
     steps:
-      - uses: yama6a/gha/.github/actions/release-label@v2
+      - uses: pontiki-ab/gha/.github/actions/release-label@v2
 
   go:
-    uses: yama6a/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
 ```
 
 ### `actions/validate-renovate-config`
@@ -808,7 +807,7 @@ that folder until the job ends. The runner reads the action's `action.yaml` agai
 step of `actions/setup-node`, and fails the job when the file is gone.
 
 ```yaml
-- uses: yama6a/gha/.github/actions/validate-renovate-config@v2
+- uses: pontiki-ab/gha/.github/actions/validate-renovate-config@v2
   # with:
   #   config-file: renovate.json5   # default auto-discovers, see below
   #   extra-paths: |                # globs that also trigger the validation
@@ -873,7 +872,7 @@ only where the default does not fit:
 
 | variable | default | used by |
 |---|---|---|
-| `IMAGE` | `ghcr.io/yama6a/myapp` | `make image` |
+| `IMAGE` | `ghcr.io/pontiki-ab/myapp` | `make image` |
 | `BINARY` | `myapp` | `make dist`, which writes `dist/linux-<arch>/$(BINARY)` |
 | `CMD` | `./cmd/$(BINARY)` | `make dist` |
 | `DIST_ARCHES` | `amd64 arm64` | `make dist` |
