@@ -89,7 +89,7 @@ runs:
       if: steps.filter.outcome == 'skipped' || steps.filter.outputs.config == 'true'
       shell: bash
       env:
-        RENOVATE_VERSION: 45.50.1
+        RENOVATE_VERSION: 45.51.3
         CONFIG_FILE: ${{ inputs.config-file }}
       run: |
         set -euo pipefail
