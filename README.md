@@ -483,13 +483,15 @@ release after a repo moves from `yama6a` to `pontiki-ab` also moves the image pa
 Self-hosted Renovate with a cross-run cache. It only opens and updates PRs. The caller is
 `templates/renovate.yaml`, applied by `scripts/rollout-renovate-caller.sh`.
 
-Two GitHub variables of the caller, set on its org or repo, change where the job runs. Both are
-optional.
+Two optional inputs change where the job runs:
 
-| variable | unset | set |
+| input | empty | set |
 |---|---|---|
-| `RENOVATE_RUNNER` | the job runs on the GitHub-hosted `ubuntu-26.04-arm` | the job runs on this runner label, such as a self-hosted runner set |
-| `RENOVATE_IMAGE_MIRROR` | Docker pulls `ghcr.io/renovatebot/renovate` | Docker pulls `<mirror>/renovatebot/renovate`. The value is the host and port of a ghcr.io mirror, such as `ghcr-mirror.arc-runners.svc:5000` |
+| `runner` | the job runs on the GitHub-hosted `ubuntu-26.04-arm` | the job runs on this runner label, such as a self-hosted runner set |
+| `image-mirror` | Docker pulls `ghcr.io/renovatebot/renovate` | Docker pulls `<mirror>/renovatebot/renovate`. The value is the host and port of a ghcr.io pull-through mirror |
+
+The template passes the caller's GitHub variables `RENOVATE_RUNNER` and `RENOVATE_IMAGE_MIRROR`, set on its
+org or repo. Unset, both inputs are empty.
 
 ```yaml
 on:
@@ -509,6 +511,8 @@ jobs:
       log-level: ${{ inputs.logLevel || 'info' }}
       dry-run: ${{ inputs.dryRun || false }}
       # allowed-commands: '["^find \. -name Chart\.lock -exec sed -i "]'
+      runner: ${{ vars.RENOVATE_RUNNER }}
+      image-mirror: ${{ vars.RENOVATE_IMAGE_MIRROR }}
     secrets:
       RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
 ```
