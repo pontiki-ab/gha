@@ -12,6 +12,7 @@ PROPERTY=required-checks
 REPOS='
 alerts-api                  | false | go / go
 alerts-fe                   | false | node / node
+arc-runner                  | false | docker / docker,yaml
 bolan-admin-fe              | false | node / node
 bolan-api                   | false | go / go
 bolan-fe                    | false | node / node,e2e / e2e
