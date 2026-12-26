@@ -7,6 +7,7 @@ ORG=pontiki-ab
 REPOS='
 alerts-api                  | main   |
 alerts-fe                   | main   |
+arc-runner                  | main   |
 bolan-admin-fe              | master |
 bolan-api                   | main   |
 bolan-fe                    | master |
