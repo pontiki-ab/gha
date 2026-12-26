@@ -16,6 +16,14 @@ on:
         description: JSON array string for RENOVATE_ALLOWED_COMMANDS, e.g. '["^find \. -name Chart\.lock -exec sed -i "]'
         type: string
         default: '[]'
+      runner:
+        description: runs-on label, such as a self-hosted runner set. Empty runs on the GitHub-hosted ubuntu-26.04-arm
+        type: string
+        default: ''
+      image-mirror:
+        description: host and port of a ghcr.io pull-through mirror, such as mirror.example:5000. Empty pulls from ghcr.io
+        type: string
+        default: ''
     secrets:
       RENOVATE_TOKEN:
         required: true
@@ -32,8 +40,7 @@ env:
 
 jobs:
   renovate:
-    # The caller's org or repo variable picks a self-hosted runner set.
-    runs-on: ${{ vars.RENOVATE_RUNNER || 'ubuntu-26.04-arm' }}
+    runs-on: ${{ inputs.runner || 'ubuntu-26.04-arm' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -59,7 +66,7 @@ jobs:
           token: ${{ secrets.RENOVATE_TOKEN }}
           # The action appends its default version only to an image without a colon. A mirror host has one
           # before its port, so the mirrored image carries its own tag, or Docker pulls latest.
-          renovate-image: ${{ vars.RENOVATE_IMAGE_MIRROR && format('{0}/renovatebot/renovate:45', vars.RENOVATE_IMAGE_MIRROR) || 'ghcr.io/renovatebot/renovate' }}
+          renovate-image: ${{ inputs.image-mirror && format('{0}/renovatebot/renovate:45', inputs.image-mirror) || 'ghcr.io/renovatebot/renovate' }}
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}  # this repo only, no org-wide autodiscover
           LOG_LEVEL: ${{ inputs.log-level }}
