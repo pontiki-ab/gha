@@ -4,7 +4,7 @@ rules:
   unpinned-uses:
     config:
       policies:
-        "pontiki-ab/gha/*": ref-pin  # callers pin the shared workflows and actions to @v2 by design
+        "pontiki-ab/gha/*": ref-pin  # callers may use @v2 until Renovate pins them to a digest
         "*": hash-pin
   self-repository:
     disable: true

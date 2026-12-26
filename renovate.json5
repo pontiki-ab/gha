@@ -11,10 +11,18 @@
   // Cadence is the cron in .github/workflows/renovate.yaml, not an internal `schedule`, so a manual
   // workflow_dispatch works too.
   //
-  // WARNING: an automerged bump here reaches every consuming repo as soon as move-v2.yaml moves the
-  // tag, which is on every push to main.
+  // WARNING: an automerged bump here reaches every consuming repo in its next Renovate run, because
+  // move-v2.yaml tags every push to main.
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>pontiki-ab/gha:default.json5"],
+  packageRules: [
+    {
+      // A workflow here that calls another one here must get the same commit, not an older pin.
+      description: "never pin gha's own refs to itself",
+      matchPackageNames: ["pontiki-ab/gha"],
+      enabled: false,
+    },
+  ],
   customManagers: [
     {
       customType: "regex",
