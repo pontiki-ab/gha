@@ -5,7 +5,8 @@
   //   github-actions  the action pins in .github/workflows/*.yaml and .github/actions/*/action.yaml
   //   regex           the renovate npm pin behind validate-renovate-config, the zizmor PyPI pin
   //                   behind workflow-security, the hadolint release behind the hadolint action,
-  //                   and the golangci-lint release behind the golangci-lint action
+  //                   and the golangci-lint release behind the golangci-lint action,
+  //                   and the Renovate image tag that renovate.yaml pulls through a registry mirror
   // Cadence is the cron in .github/workflows/renovate.yaml, not an internal `schedule`, so a manual
   // workflow_dispatch works too.
   //
@@ -41,6 +42,13 @@
       matchStrings: ["GOLANGCI_LINT_VERSION: (?<currentValue>\\S+)"],
       depNameTemplate: "golangci/golangci-lint",
       datasourceTemplate: "github-releases",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: [".github/workflows/renovate.yaml"],
+      matchStrings: ["renovatebot/renovate:(?<currentValue>\\d+)"],
+      depNameTemplate: "ghcr.io/renovatebot/renovate",
+      datasourceTemplate: "docker",
     },
   ],
 }

@@ -483,6 +483,14 @@ release after a repo moves from `yama6a` to `pontiki-ab` also moves the image pa
 Self-hosted Renovate with a cross-run cache. It only opens and updates PRs. The caller is
 `templates/renovate.yaml`, applied by `scripts/rollout-renovate-caller.sh`.
 
+Two GitHub variables of the caller, set on its org or repo, change where the job runs. Both are
+optional.
+
+| variable | unset | set |
+|---|---|---|
+| `RENOVATE_RUNNER` | the job runs on the GitHub-hosted `ubuntu-26.04-arm` | the job runs on this runner label, such as a self-hosted runner set |
+| `RENOVATE_IMAGE_MIRROR` | Docker pulls `ghcr.io/renovatebot/renovate` | Docker pulls `<mirror>/renovatebot/renovate`. The value is the host and port of a ghcr.io mirror, such as `ghcr-mirror.arc-runners.svc:5000` |
+
 ```yaml
 on:
   schedule:

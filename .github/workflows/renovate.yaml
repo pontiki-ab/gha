@@ -32,7 +32,8 @@ env:
 
 jobs:
   renovate:
-    runs-on: ubuntu-26.04-arm
+    # The caller's org or repo variable picks a self-hosted runner set.
+    runs-on: ${{ vars.RENOVATE_RUNNER || 'ubuntu-26.04-arm' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -56,6 +57,9 @@ jobs:
         with:
           # A dedicated PAT: GITHUB_TOKEN cannot open PRs that re-trigger workflows, and lacks the scope.
           token: ${{ secrets.RENOVATE_TOKEN }}
+          # The action appends its default version only to an image without a colon. A mirror host has one
+          # before its port, so the mirrored image carries its own tag, or Docker pulls latest.
+          renovate-image: ${{ vars.RENOVATE_IMAGE_MIRROR && format('{0}/renovatebot/renovate:45', vars.RENOVATE_IMAGE_MIRROR) || 'ghcr.io/renovatebot/renovate' }}
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}  # this repo only, no org-wide autodiscover
           LOG_LEVEL: ${{ inputs.log-level }}
