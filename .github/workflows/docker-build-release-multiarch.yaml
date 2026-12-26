@@ -3,7 +3,7 @@ name: Docker build and release, native multi-arch (reusable)
 # For a build that cannot run under QEMU (e.g. `next build`, which SIGILLs part-way through
 # static generation on an emulated arch), and for an image with a RUN in its target stage that
 # must build on a self-hosted runner, which never emulates. Each platform builds on its own native
-# runner and pushes an untagged image by digest; merge then joins them into one manifest-list tag.
+# runner and pushes its image. merge then joins the images by digest into one manifest-list tag.
 # See docker-build-release.yaml for the single-runner equivalent.
 
 on:
@@ -257,7 +257,7 @@ jobs:
       # export, and filled the 10 GB Actions cache: https://github.com/yama6a/gha/pull/51. The registry
       # cache is for a build whose slow stages sit above the steps that change on most releases.
       # mode=max, because min keeps only the final stage and drops every intermediate one.
-      - name: Build and push by digest
+      - name: Build and push
         id: build
         uses: ./.gha/.github/actions/docker-build
         with:
@@ -266,7 +266,12 @@ jobs:
           build-args: ${{ needs.version.outputs.build-args }}
           provenance: mode=max
           sbom: true
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          # The docker driver cannot push by digest, so a self-hosted build pushes a per-platform tag
+          # such as 79-linux-amd64. merge still joins the builds by digest.
+          outputs: >-
+            ${{ runner.environment == 'self-hosted'
+              && format('type=image,name={0}:{1}{2}-{3},push=true', env.IMAGE, needs.version.outputs.version, env.SUFFIX, env.PLATFORM_PAIR)
+              || format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) }}
           cache-from: ${{ inputs.registry-cache && format('type=registry,ref={0}:buildcache{1}-{2}', env.IMAGE, env.SUFFIX, env.PLATFORM_PAIR) || '' }}
           cache-to: ${{ inputs.registry-cache && format('type=registry,ref={0}:buildcache{1}-{2},mode=max,ignore-error=true', env.IMAGE, env.SUFFIX, env.PLATFORM_PAIR) || '' }}
           hide-path: .gha  # it would otherwise be part of the build context
