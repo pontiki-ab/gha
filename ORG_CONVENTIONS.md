@@ -1,7 +1,7 @@
 # Conventions for pontiki-ab and yama6a repos
 
-gha holds the shared workflows, composite actions and Renovate presets; `v2` is current, and every
-`uses:` pins the `@v2` tag.
+gha holds the shared workflows, composite actions and Renovate presets; `v2` is current. Every
+`uses:` names `@v2`, and Renovate pins it to the digest of the newest `v2.<n>.0` tag.
 
 ## Every repo
 

@@ -84,7 +84,9 @@ render() {
 current() {
   local repo=$1 branch=$2
   # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  gh api "repos/$repo/contents/$FILE?ref=$branch" --jq '.content' 2> /dev/null | base64 -d || true
+  # Renovate pins the template's @v2 to a digest, so a pinned caller still matches the template.
+  gh api "repos/$repo/contents/$FILE?ref=$branch" --jq '.content' 2> /dev/null | base64 -d \
+    | sed -E 's|(pontiki-ab/gha/[^ @]+)@[0-9a-f]{40} # v2(\.[0-9]+)*$|\1@v2|' || true
 }
 
 apply_repo() {

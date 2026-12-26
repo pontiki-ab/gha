@@ -2,13 +2,16 @@
 
 Shared GitHub Actions workflows, composite actions and Renovate presets for pontiki-ab and
 yama6a repos.
-Pin every `uses:` to `@v2`. How the repos themselves are set up is in
+Write every `uses:` as `@v2`. Renovate then pins it to a digest. How the repos themselves are set up is in
 [ORG_CONVENTIONS.md](ORG_CONVENTIONS.md).
 
 ## Versions
 
-Every merge to main moves the `v2` tag through `move-v2.yaml`. Each caller gets the change on its
-next run.
+Every merge to main gets a tag `v2.<n>.0` through `move-v2.yaml`, and the `v2` tag moves to it.
+Renovate pins each caller's `@v2` to the digest of the newest `v2.<n>.0`, for example
+`@3f2c1d0... # v2.4.0`. Each later tag reaches the caller as a digest update in the non-major group,
+which auto-merges once CI passes. Renovate ignores `v2` alone, because the Renovate preset reads
+only tags with a minor and a patch.
 
 A change that breaks a caller starts the next major, `v3`. A change breaks a caller when it:
 
