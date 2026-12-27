@@ -33,7 +33,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         RETRY_SH: ${{ github.action_path }}/../../../scripts/retry.sh
         # renovate: datasource=github-releases depName=rhysd/actionlint
-        ACTIONLINT_VERSION: v1.7.7
+        ACTIONLINT_VERSION: v1.7.12
       run: |
         set -euo pipefail
         actionlint=actionlint
