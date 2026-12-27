@@ -108,8 +108,7 @@ builder=https://github.com/o/r/actions/runs/1/attempts/1
 build_case() {
   local name=$1 want=$2
   shift 2
-  if ! env PATH="$work/bin:$PATH" BUILDER_ID="$builder" "$@" bash .github/actions/docker-build/build.sh \
-    | grep -qxF -- "$want"; then
+  if ! grep -qxF -- "$want" < <(env PATH="$work/bin:$PATH" BUILDER_ID="$builder" "$@" bash .github/actions/docker-build/build.sh); then
     fail "docker-build $name: no argument $want"
   fi
 }
@@ -118,7 +117,7 @@ build_case "default provenance, public repo" "type=provenance,mode=max,builder-i
 build_case "default provenance, private repo" \
   "type=provenance,mode=min,inline-only=true,builder-id=$builder" PRIVATE_REPO=true
 build_case "sbom" "type=sbom,disabled=false" SBOM=true
-if env PATH="$work/bin:$PATH" LOAD=true bash .github/actions/docker-build/build.sh | grep -q '^type=provenance'; then
+if grep -q '^type=provenance' < <(env PATH="$work/bin:$PATH" LOAD=true bash .github/actions/docker-build/build.sh); then
   fail "docker-build load: no default provenance with --load"
 fi
 

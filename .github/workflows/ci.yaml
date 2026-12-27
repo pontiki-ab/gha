@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           pin=$(sed -n 's/^SHELLCHECK_VERSION=v//p' .github/actions/shell-checks/install.sh)
-          shellcheck --version | grep -qx "version: ${pin}"
+          grep -qx "version: ${pin}" < <(shellcheck --version)
 
   renovate-presets:
     runs-on: ubuntu-26.04-arm
@@ -120,7 +120,7 @@ jobs:
         run: |
           set -euo pipefail
           pin=$(sed -n 's/^SHELLCHECK_VERSION=v//p' .github/actions/shell-checks/install.sh)
-          shellcheck --version | grep -qx "version: ${pin}"
+          grep -qx "version: ${pin}" < <(shellcheck --version)
 
       - name: an unformatted script fails shfmt
         run: |
@@ -210,7 +210,7 @@ jobs:
         run: |
           set -euo pipefail
           pin=$(sed -n 's/^YQ_VERSION=//p' .github/actions/yq/install.sh)
-          yq --version | grep -q " version ${pin}$"
+          grep -q " version ${pin}$" < <(yq --version)
 
       - run: .github/actions/workflow-security/no-emulation_test.sh
 
