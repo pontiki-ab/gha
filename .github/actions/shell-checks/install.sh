@@ -5,9 +5,9 @@
 set -euo pipefail
 
 # renovate: datasource=github-releases depName=koalaman/shellcheck
-SHELLCHECK_VERSION=v0.10.0
+SHELLCHECK_VERSION=v0.12.0
 # renovate: datasource=github-releases depName=mvdan/sh
-SHFMT_VERSION=v3.10.0
+SHFMT_VERSION=v3.15.0
 
 # shellcheck source=scripts/retry.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../../scripts/retry.sh"
