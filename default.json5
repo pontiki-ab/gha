@@ -33,7 +33,7 @@
   "packageRules": [
     {
       "description": "combine all non-major updates into one auto-merged PR",
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "lockFileMaintenance"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest", "lockFileMaintenance"],
       "groupName": "all non-major dependencies",
       "automerge": true
     },
