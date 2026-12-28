@@ -5,6 +5,14 @@ name: npm release (reusable)
 
 on:
   workflow_call:
+    inputs:
+      app-client-id:
+        description: client ID of the deploy GitHub App, which creates the release. Empty uses the job token
+        type: string
+        default: ''
+    secrets:
+      DEPLOY_APP_PRIVATE_KEY:
+        required: false
 
 jobs:
   version:
@@ -78,3 +86,5 @@ jobs:
           tag: ${{ needs.version.outputs.tag }}
           target: ${{ github.sha }}
           generate-notes: 'true'
+          app-client-id: ${{ inputs.app-client-id }}
+          app-private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}

@@ -267,6 +267,9 @@ jobs:
     uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       dockerfile: .build/Dockerfile
+      app-client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
+    secrets:
+      DEPLOY_APP_PRIVATE_KEY: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
 
   deploy:
     needs: build-push
@@ -294,6 +297,7 @@ All four permissions are required; a reusable job gets only what the caller gran
 | `create-release` | `true`; `false` when the caller publishes more artifacts and tags itself |
 | `moving-tags` | `false`; `true` also tags `1.2` and `1` for version `1.2.3` |
 | `tag-suffix` | none; `-tesseract` tags `1.2.3-tesseract` and `tesseract`, and with `moving-tags` also `1.2-tesseract` and `1-tesseract` |
+| `app-client-id` | empty, which creates the release with the job token. Else the client ID of the deploy app. See [`actions/gh-release`](#actionsgh-release) |
 
 Every release moves `latest`, or the bare suffix with `tag-suffix`. Call the workflow from one branch only.
 Two calls with different `tag-suffix` values publish two images of one release, for example a full and a slim one.
@@ -395,6 +399,7 @@ jobs:
 | `tag-suffix` | none; as in `docker-build-release.yaml` |
 | `create-release` | `true`; `false` when the caller publishes more artifacts and tags itself |
 | `registry-cache` | `false`; `true` keeps a layer cache per architecture in the image's GHCR package, under the tag `buildcache<tag-suffix>-<os>-<arch>`. It fails on a self-hosted runner, whose docker driver exports no registry cache |
+| `app-client-id` | empty, which creates the release with the job token. Else the client ID of the deploy app. See [`actions/gh-release`](#actionsgh-release) |
 
 Every release also moves `latest`, or the bare suffix with `tag-suffix`. Two calls with different
 `tag-suffix` values can run in one workflow run, because each names its cache entries and
@@ -432,6 +437,7 @@ jobs:
 |---|---|
 | `tag-prefix` | none; tags are bare `1.2.3`, which Packagist reads. `v` gives `v1.2.3`, which a Go module needs |
 | `create-release` | `true`; `false` only computes `version` and `tag` |
+| `app-client-id` | empty, which creates the release with the job token. Else the client ID of the deploy app. See [`actions/gh-release`](#actionsgh-release) |
 
 With `create-release: false` the caller builds its artifacts first and tags last, so a failed
 build leaves no release behind. A Helm-chart repo does the same, as the
@@ -474,7 +480,7 @@ through npm trusted publishing, so no npm token exists.
 - A rerun finds the version on the registry, skips the publish and only tags.
 - Node comes from `.nvmrc`. npm 11.5.1 or later is needed, and Node 26 ships it.
 
-The caller has no inputs. It grants both permissions, because a reusable job gets only what the
+The one input is `app-client-id`, as in `semver-release.yaml`. The caller grants both permissions, because a reusable job gets only what the
 caller grants:
 
 ```yaml
@@ -854,7 +860,7 @@ of `docker/build-push-action` do not exist here.
 can leave a draft or even the finished release behind. Before each retry the action deletes the
 drafts with the same title and target that did not exist before the first try. When the release
 exists after all, it uploads only the missing files. The shared release workflows create their releases through it.
-The release goes to the repo the workflow runs in, with `github.token` and the tag as its title.
+The release goes to the repo the workflow runs in, with the tag as its title.
 
 ```yaml
 - uses: pontiki-ab/gha/.github/actions/gh-release@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
@@ -873,6 +879,21 @@ The release goes to the repo the workflow runs in, with `github.token` and the t
 | `notes` | none; with `generate-notes` they come first |
 | `generate-notes` | `false` |
 | `files` | none; one path per line |
+| `app-client-id` | empty, which uses the job token. Else the client ID of a GitHub App with contents and workflows write |
+| `app-private-key` | none; the private key of that app |
+
+GitHub refuses the release with a 403 when a later merge changed a file in `.github/workflows` during
+the build. The token then needs the workflows permission, which the job token can never get. The
+GitHub App `pontiki-deploy` has it. The shared release workflows pass it on when the caller sets both values:
+
+```yaml
+    with:
+      app-client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
+    secrets:
+      DEPLOY_APP_PRIVATE_KEY: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
+```
+
+A tag or release made by an app starts workflows that trigger on it. One made by the job token does not.
 
 ### `actions/release-label`
 

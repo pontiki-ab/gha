@@ -52,6 +52,13 @@ on:
         description: Create the GitHub release here; false when the caller publishes more artifacts first and tags itself
         type: boolean
         default: true
+      app-client-id:
+        description: client ID of the deploy GitHub App, which creates the release. Empty uses the job token
+        type: string
+        default: ''
+    secrets:
+      DEPLOY_APP_PRIVATE_KEY:
+        required: false
     outputs:
       version:
         description: The release version that was built and pushed
@@ -386,3 +393,5 @@ jobs:
           tag: ${{ needs.version.outputs.version }}
           target: ${{ github.sha }}
           notes: 'Image: ${{ env.IMAGE }}:${{ needs.version.outputs.version }}${{ env.SUFFIX }}'
+          app-client-id: ${{ inputs.app-client-id }}
+          app-private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}

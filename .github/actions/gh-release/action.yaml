@@ -22,13 +22,33 @@ inputs:
     description: Files to attach, one path per line
     required: false
     default: ''
+  app-client-id:
+    description: Client ID of a GitHub App with contents and workflows write; empty uses the job token
+    required: false
+    default: ''
+  app-private-key:
+    description: Private key of that app
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
+    # The job token can never get the workflows permission. GitHub needs it to tag a commit whose
+    # workflow files differ from main, which happens when a later merge changes one during the build.
+    - name: Mint the app token
+      id: app-token
+      if: inputs.app-client-id != ''
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-contents: write
+        permission-workflows: write
+
     - name: gh release create
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
         GH_REPO: ${{ github.repository }}
         TAG: ${{ inputs.tag }}
         TARGET: ${{ inputs.target }}
