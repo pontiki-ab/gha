@@ -15,6 +15,10 @@ on:
         description: with openapi-required, the spec files to check, as paths or globs separated by spaces. Empty checks every tracked openapi.yaml
         type: string
         default: ''
+      test-command:
+        description: in check mode, runs in place of go test ./... and must write cover.out, such as a coverage gate. Empty runs go test
+        type: string
+        default: ''
       runner:
         description: runs-on label, such as a self-hosted runner set. Empty uses the GitHub-hosted ubuntu-26.04-arm
         type: string
@@ -180,10 +184,13 @@ jobs:
         env:
           GORACE: atexit_sleep_ms=0
           MODE: ${{ inputs.mode }}
+          TEST_COMMAND: ${{ inputs.test-command }}
         run: |
           set -euo pipefail
           if [ "$MODE" = race ]; then
             go test ./... -race -count=1
+          elif [ -n "$TEST_COMMAND" ]; then
+            bash -euo pipefail -c "$TEST_COMMAND"
           else
             go test ./... -count=1 -coverprofile=cover.out
           fi
