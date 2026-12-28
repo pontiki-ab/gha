@@ -22,9 +22,10 @@ jobs:
     # Local path, not @v2. A reference by tag would run the commit v2 points at, not this branch.
     uses: ./.github/workflows/renovate.yaml
     permissions:
-      contents: read  # Renovate acts through RENOVATE_TOKEN, not GITHUB_TOKEN
+      contents: read  # Renovate acts through the app token, not GITHUB_TOKEN
     secrets:
-      RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+      RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
     with:
       log-level: ${{ inputs.logLevel || 'info' }}
       dry-run: ${{ inputs.dryRun || false }}
+      app-client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
