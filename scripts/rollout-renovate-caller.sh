@@ -97,6 +97,15 @@ current() {
     | sed -E 's|(pontiki-ab/gha/[^ @]+)@[0-9a-f]{40} # v2\.[0-9]+\.[0-9]+$|\1@__GHA_PIN__|' || true
 }
 
+# A library repo requires the release label check, and a caller sync releases nothing.
+needs_release_label() {
+  local repo=$1 branch=$2
+  local checks
+  checks=$(gh api "repos/$repo/rules/branches/$branch" \
+    --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context')
+  grep -qx 'release label' <<< "$checks"
+}
+
 apply_repo() {
   local repo=$1 branch=$2 allowed=$3 rendered base_sha file_sha
   rendered=$(render "$allowed")
@@ -111,6 +120,9 @@ apply_repo() {
     show api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=<$branch>"
     show api -X PUT "repos/$repo/contents/$FILE" -f "branch=$HEAD_BRANCH" -f "message=$TITLE" -f 'content=<base64>' -f 'sha=<current>'
     show pr create --repo "$repo" --base "$branch" --head "$HEAD_BRANCH" --title "$TITLE" --body ''
+    if needs_release_label "$repo" "$branch"; then
+      show pr edit --repo "$repo" "$HEAD_BRANCH" --add-label skip-release
+    fi
     show pr merge --repo "$repo" "$HEAD_BRANCH" --squash --auto
     return 0
   fi
@@ -125,6 +137,9 @@ apply_repo() {
     -f "sha=$file_sha" > /dev/null
   gh pr create --repo "$repo" --base "$branch" --head "$HEAD_BRANCH" \
     --title "$TITLE" --body ''
+  if needs_release_label "$repo" "$branch"; then
+    gh pr edit --repo "$repo" "$HEAD_BRANCH" --add-label skip-release > /dev/null
+  fi
   gh pr merge --repo "$repo" "$HEAD_BRANCH" --squash --auto
 }
 
