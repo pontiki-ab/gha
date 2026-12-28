@@ -31,6 +31,7 @@ smm-fe                      | main   |
 sparfyren-admin-fe          | main   |
 sparfyren-api               | main   |
 sparfyren-fe                | main   |
+tales-corpus                | main   |
 tales-ingest                | main   |
 talos-raspberry-pi5-cluster | main   |
 '
