@@ -43,6 +43,13 @@ on:
         description: Appended to every tag, for example -tesseract gives 1.2.3-tesseract; latest becomes the suffix without its dash
         type: string
         default: ''
+      app-client-id:
+        description: client ID of the deploy GitHub App, which creates the release. Empty uses the job token
+        type: string
+        default: ''
+    secrets:
+      DEPLOY_APP_PRIVATE_KEY:
+        required: false
     outputs:
       version:
         description: The release version that was built and pushed
@@ -240,3 +247,5 @@ jobs:
           tag: ${{ steps.version.outputs.version }}
           target: ${{ github.sha }}
           notes: 'Image: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}${{ env.SUFFIX }}'
+          app-client-id: ${{ inputs.app-client-id }}
+          app-private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
