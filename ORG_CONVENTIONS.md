@@ -1,7 +1,8 @@
 # Conventions for pontiki-ab and yama6a repos
 
-gha holds the shared workflows, composite actions and Renovate presets; `v2` is current. Every
-`uses:` names `@v2`, and Renovate pins it to the digest of the newest `v2.<n>.0` tag.
+gha holds the shared workflows, composite actions and Renovate presets. The current major is `v2`.
+Every `uses:` pins the digest of the newest `v2.<n>.0` tag and names the tag in a comment, such as
+`@5aab2e6... # v2.5.0`. Never write `@v2`. Renovate bumps the digest with each new tag.
 
 ## Every repo
 
@@ -93,9 +94,9 @@ every expression below falls back to the GitHub-hosted label.
 
 ## Releases
 
-- every semver repo releases through `semver-release.yaml@v2` on each merge to the default branch:
+- every semver repo releases through `semver-release.yaml` on each merge to the default branch:
   a Go library, a PHP library and a Helm-chart repo alike. An npm library calls it through
-  `npm-release.yaml@v2`. No repo copies the version logic.
+  `npm-release.yaml`. No repo copies the version logic.
 - one label vocabulary: every PR carries exactly one of `major`, `minor`, `patch`, `skip-release`.
   The strongest label among the PRs merged since the last tag sets the bump.
 - the PR workflow runs `actions/release-label`, required as `release label`, which enforces the
@@ -105,7 +106,7 @@ every expression below falls back to the GitHub-hosted label.
 ## Go
 
 - Go 1.27 in `go.mod`, and in the Dockerfile when it compiles. Renovate bumps the `go` directive.
-- `uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2` on `pull_request` only. PR runs never race.
+- `uses: pontiki-ab/gha/.github/workflows/go-ci.yaml` on `pull_request` only. PR runs never race.
 - go-ci runs: `go mod tidy` drift, `go generate` drift, fmt, golangci-lint with the canonical
   config, vet, `go test -count=1` with coverage, govulncheck, cross-compile amd64 and
   arm64 with `-trimpath`. The `check` mode never uses `-race`.
@@ -134,7 +135,7 @@ every expression below falls back to the GitHub-hosted label.
 - Makefile: a copy of `templates/Makefile.go` from gha, repo extras added below it; `ci` runs
   the same checks as go-ci. A repo sets `BINARY`, and `CMD`, `DIST_ARCHES` or `TEST_FLAGS` only
   where the template default does not fit. `make image` depends on `make dist`.
-- a library releases through `semver-release.yaml@v2` with `tag-prefix: v`, as Releases above says.
+- a library releases through `semver-release.yaml` with `tag-prefix: v`, as Releases above says.
 - a major bump to v2 or higher also changes the module path: the module path ends in `/vN` for
   major `N`, for example `github.com/pontiki-ab/gokit/v3` for `v3.0.0`. The PR with the `major` label
   changes `go.mod` and every import. Without that, Go refuses the new tag.
@@ -148,10 +149,10 @@ every expression below falls back to the GitHub-hosted label.
   the oldest supported version.
 - `composer.lock` committed, refreshed on every run by Renovate's lock file maintenance.
 - a `test` composer script, and every other check CI runs is a composer script too.
-- `uses: pontiki-ab/gha/.github/workflows/php-ci.yaml@v2`. Its default PHP versions are every
+- `uses: pontiki-ab/gha/.github/workflows/php-ci.yaml`. Its default PHP versions are every
   version that still gets security patches, now 8.3 to 8.6. A repo with a higher floor passes
   `php-versions`.
-- a library releases through `semver-release.yaml@v2` without a `tag-prefix`, as Releases above
+- a library releases through `semver-release.yaml` without a `tag-prefix`, as Releases above
   says. Its bare `1.2.3` tags are what Packagist reads.
 
 ## Frontend
@@ -179,22 +180,22 @@ every expression below falls back to the GitHub-hosted label.
 - API types are generated from the committed spec, and CI fails if the committed output drifts.
 - an eslint or TypeScript version hold lives in the repo that has the blocker, with the blocker
   named next to it. Never in the shared Renovate preset.
-- `uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2` on `pull_request` only.
+- `uses: pontiki-ab/gha/.github/workflows/node-ci.yaml` on `pull_request` only.
 - a high or critical npm audit advisory no released version can clear goes in
   `.npm-audit-ignore`, one GHSA id per line, reason after a `#`.
-- Playwright through `playwright-e2e.yaml@v2`.
+- Playwright through `playwright-e2e.yaml`.
 - The e2e job runs on the node job's build. The node job passes `upload-build`, and the e2e job
   has `needs: node`.
 - serving image and framework are per project.
 - React code that more than one frontend uses lives in `@yama6a/reactkit`, from the repo
-  pontiki-ab/reactkit. It releases through `npm-release.yaml@v2`.
+  pontiki-ab/reactkit. It releases through `npm-release.yaml`.
 
 ## Shell
 
 - `#!/usr/bin/env bash` and `set -euo pipefail`.
 - `.shellcheckrc` per repo owns the disable policy, one disabled code per line with its reason.
 - shfmt `-i 2 -ci -bn -sr`.
-- CI: `pontiki-ab/gha/.github/actions/shell-checks@v2`.
+- CI: `pontiki-ab/gha/.github/actions/shell-checks`.
 
 ## Images
 
@@ -202,7 +203,7 @@ every expression below falls back to the GitHub-hosted label.
   versions) ignored because distros drop old versions from the archive and the digest-pinned base
   image is where reproducibility comes from; DL3006 (untagged `FROM`) ignored because the
   image-builder repos take the base as a build arg on purpose.
-- every image goes through `docker-build-release.yaml@v2`, or the multiarch variant when the build
+- every image goes through `docker-build-release.yaml`, or the multiarch variant when the build
   cannot run under QEMU: hadolint, build with provenance and SBOM, signed attestation (public repos
   only; private needs Enterprise Cloud), GitHub release.
 - no container image scanning in CI. Every scan failure was a CVE in a base image or a bundled
@@ -227,11 +228,11 @@ every expression below falls back to the GitHub-hosted label.
 
 - kubeconform with the CRD catalog, so custom resources validate too.
 - charts are deployed by ArgoCD out of offgrid; CI only validates them.
-- `pontiki-ab/gha/.github/actions/helm-chart-checks@v2` runs lint, unittest, template, kubeconform.
+- `pontiki-ab/gha/.github/actions/helm-chart-checks` runs lint, unittest, template, kubeconform.
 - `values.schema.json` only on a published chart (longhorn-replica-affinity).
-- a repo that publishes its chart releases through `semver-release.yaml@v2` with `tag-prefix: v`
+- a repo that publishes its chart releases through `semver-release.yaml` with `tag-prefix: v`
   and `create-release: false`. It pushes the image, then the chart with
-  `actions/helm-chart-release@v2`, and tags last with `actions/gh-release@v2`.
+  `actions/helm-chart-release`, and tags last with `actions/gh-release`.
 - no chart-testing: it diffs against the released chart version, which does not fit charts whose
   version is bumped on every change.
 - helm-docs: deferred, not wired up.
@@ -240,7 +241,7 @@ every expression below falls back to the GitHub-hosted label.
 
 ## Renovate
 
-- nightly through `renovate.yaml@v2` at 00:13 UTC, caller from `templates/renovate.yaml`, applied
+- nightly through `renovate.yaml` at 00:13 UTC, caller from `templates/renovate.yaml`, applied
   by `scripts/rollout-renovate-caller.sh`.
 - non-major updates are grouped into one PR that arms GitHub's auto-merge and lands on green;
   everything digest-pinned.

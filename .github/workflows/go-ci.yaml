@@ -92,7 +92,7 @@ jobs:
           fi
 
       # job.workflow_sha is this reusable workflow's own commit, so a caller pinned
-      # to @v2 gets the v2 config and never main's.
+      # to a tag gets that tag's config and never main's.
       - name: Fetch the canonical config and scripts
         if: inputs.mode != 'race'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

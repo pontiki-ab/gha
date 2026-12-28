@@ -19,7 +19,7 @@ on:
 
 jobs:
   renovate:
-    # Local path, not @v2. A reference by tag would run the commit v2 points at, not this branch.
+    # Local path, not a tag. A tag would run the commit it points at, not this branch.
     uses: ./.github/workflows/renovate.yaml
     permissions:
       contents: read  # Renovate acts through the app token, not GITHUB_TOKEN
