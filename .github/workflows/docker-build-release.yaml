@@ -43,6 +43,10 @@ on:
         description: Appended to every tag, for example -tesseract gives 1.2.3-tesseract; latest becomes the suffix without its dash
         type: string
         default: ''
+      reuse-layers:
+        description: true reuses the unchanged layers of the last release image. See the README before you turn it on
+        type: boolean
+        default: false
       app-client-id:
         description: client ID of the deploy GitHub App, which creates the release. Empty uses the job token
         type: string
@@ -128,12 +132,14 @@ jobs:
             fi
             tags+=" ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}${SUFFIX} ${BASH_REMATCH[1]}${SUFFIX}"
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           {
+            echo "version=$VERSION"
+            echo "latest=${latest#-}"
             echo 'build-args<<EOF'
             echo "VERSION=${VERSION}"  # first, so a VERSION in the caller's build-args wins
             echo "COMMIT=${GITHUB_SHA}"
             echo "BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "BUILD_WEEK=$(date -u +%G-W%V)"
             echo "$BUILD_ARGS"
             echo 'EOF'
             echo 'tags<<EOF'
@@ -207,7 +213,7 @@ jobs:
             scripts/retry.sh
           sparse-checkout-cone-mode: false
 
-      # No cache-from or cache-to. The GHA layer cache restored nothing slow in any caller, took up to
+      # Off by default. The GHA layer cache restored nothing slow in any caller, took up to
       # 229s to export, and filled the 10 GB Actions cache. Measurements: https://github.com/yama6a/gha/pull/51
       - name: Build and push the release tags
         uses: ./.gha/.github/actions/docker-build
@@ -219,6 +225,8 @@ jobs:
           provenance: mode=max
           sbom: true
           tags: ${{ steps.version.outputs.tags }}
+          cache-from: ${{ inputs.reuse-layers && format('type=registry,ref={0}:{1}', env.IMAGE, steps.version.outputs.latest) || '' }}
+          cache-to: ${{ inputs.reuse-layers && 'type=inline' || '' }}
           hide-path: .gha  # it would otherwise be part of the build context
 
       - name: Read the released digest

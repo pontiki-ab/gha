@@ -63,6 +63,7 @@ failed weekly run alerts through gha-status-exporter.
 | `openapi-required` | `false`. `true` runs `scripts/openapi-required.sh` in the `check` mode |
 | `openapi-specs` | empty, which checks every tracked `openapi.yaml`. Else the spec files to check, as paths or globs separated by spaces, such as `api/*.yaml` |
 | `runner` | empty, which runs on the GitHub-hosted `ubuntu-26.04-arm`. Else a `runs-on` label, such as a self-hosted runner set |
+| `test-command` | empty, which runs `go test`. In the `check` mode, a shell command that runs in its place, such as a coverage gate. It must run every test and write `cover.out` |
 
 The job is named `go` in every mode, so the required context stays `go / go`.
 
@@ -292,15 +293,27 @@ All four permissions are required; a reusable job gets only what the caller gran
 | `build-command` | none; runs on the runner before the build, with the tools `toolchain` picks |
 | `toolchain` | `node`; Node from `.nvmrc`. `go` gives Go from `go.mod` and go-ci's caches, read-only |
 | `runner` | empty, which runs on the GitHub-hosted `ubuntu-latest`. Else a `runs-on` label, such as a self-hosted runner set. A `go` caller passes the `runner` of its go-ci |
-| `build-args` | none; newline `KEY=VALUE`. The workflow adds `VERSION=<release version>`, `COMMIT=<full commit sha>` and `BUILD_TIME=<RFC 3339 UTC>` before them, so a line with the same key here wins |
+| `build-args` | none; newline `KEY=VALUE`. The workflow adds `VERSION=<release version>`, `COMMIT=<full commit sha>`, `BUILD_TIME=<RFC 3339 UTC>` and `BUILD_WEEK=<ISO week>`, such as `2026-W53`, before them, so a line with the same key here wins |
 | `version` | none; use this string instead of the integer counter |
 | `create-release` | `true`; `false` when the caller publishes more artifacts and tags itself |
 | `moving-tags` | `false`; `true` also tags `1.2` and `1` for version `1.2.3` |
 | `tag-suffix` | none; `-tesseract` tags `1.2.3-tesseract` and `tesseract`, and with `moving-tags` also `1.2-tesseract` and `1-tesseract` |
+| `reuse-layers` | `false`; `true` reuses the unchanged layers of the last release image. See [Reuse layers](#reuse-layers) |
 | `app-client-id` | empty, which creates the release with the job token. Else the client ID of the deploy app. See [`actions/gh-release`](#actionsgh-release) |
 
 Every release moves `latest`, or the bare suffix with `tag-suffix`. Call the workflow from one branch only.
 Two calls with different `tag-suffix` values publish two images of one release, for example a full and a slim one.
+
+#### Reuse layers
+
+`reuse-layers: true` is for an image with slow stages that rarely change, such as a Python environment or OCR
+models. The build reads the cache data stored in the last release image, the one behind the moving tag, and
+rebuilds only from the first changed layer on.
+
+- Copy what changes on every release last, such as the app binary. Every layer after a change is rebuilt.
+- A cached `apt-get upgrade` never runs again on its own. Declare `ARG BUILD_WEEK` right before it. The first
+  release of each ISO week then installs the new OS updates.
+- Never use `ARG VERSION`, `COMMIT` or `BUILD_TIME` above a slow layer, because they change on every release.
 
 #### Go binaries built on the runner
 
@@ -369,8 +382,8 @@ jobs:
 
 Same result, one native runner per architecture, for a build that cannot run under QEMU. A
 self-hosted runner never emulates, so an image with a `RUN` in its target stage uses this
-workflow there too. Same caller permissions. It passes `VERSION`, `COMMIT` and `BUILD_TIME` as
-build args, like `docker-build-release.yaml`.
+workflow there too. Same caller permissions. It passes `VERSION`, `COMMIT`, `BUILD_TIME` and
+`BUILD_WEEK` as build args, like `docker-build-release.yaml`.
 
 With `build-command`, the version job runs the command once, packs `build-output` into a tar and
 hands it to both platform builds. The amd64 build reads it from the Actions cache. The arm64 build
@@ -394,11 +407,12 @@ jobs:
 | `dockerfile` | `Dockerfile`; for hadolint and the build |
 | `build-command` | none; runs once in the version job, with Node from `.nvmrc`. Needs `build-output` |
 | `build-output` | none; the one directory `build-command` writes |
-| `build-args` | none; newline `KEY=VALUE`, after the three the workflow adds |
+| `build-args` | none; newline `KEY=VALUE`, after the four the workflow adds |
 | `version` | none; use this string instead of the integer counter |
 | `tag-suffix` | none; as in `docker-build-release.yaml` |
 | `create-release` | `true`; `false` when the caller publishes more artifacts and tags itself |
 | `registry-cache` | `false`; `true` keeps a layer cache per architecture in the image's GHCR package, under the tag `buildcache<tag-suffix>-<os>-<arch>`. It fails on a self-hosted runner, whose docker driver exports no registry cache |
+| `reuse-layers` | `false`; `true` reuses the unchanged layers of the last release image. See [Reuse layers](#reuse-layers) |
 | `app-client-id` | empty, which creates the release with the job token. Else the client ID of the deploy app. See [`actions/gh-release`](#actionsgh-release) |
 
 Every release also moves `latest`, or the bare suffix with `tag-suffix`. Two calls with different

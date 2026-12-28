@@ -52,6 +52,10 @@ on:
         description: Create the GitHub release here; false when the caller publishes more artifacts first and tags itself
         type: boolean
         default: true
+      reuse-layers:
+        description: true reuses the unchanged layers of the last release image. See the README before you turn it on
+        type: boolean
+        default: false
       app-client-id:
         description: client ID of the deploy GitHub App, which creates the release. Empty uses the job token
         type: string
@@ -145,6 +149,7 @@ jobs:
             echo "VERSION=${VERSION}"  # first, so a VERSION in the caller's build-args wins
             echo "COMMIT=${GITHUB_SHA}"
             echo "BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "BUILD_WEEK=$(date -u +%G-W%V)"
             echo "$BUILD_ARGS"
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
@@ -279,8 +284,12 @@ jobs:
             ${{ runner.environment == 'self-hosted'
               && format('type=image,name={0}:{1}{2}-{3},push=true', env.IMAGE, needs.version.outputs.version, env.SUFFIX, env.PLATFORM_PAIR)
               || format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) }}
-          cache-from: ${{ inputs.registry-cache && format('type=registry,ref={0}:buildcache{1}-{2}', env.IMAGE, env.SUFFIX, env.PLATFORM_PAIR) || '' }}
-          cache-to: ${{ inputs.registry-cache && format('type=registry,ref={0}:buildcache{1}-{2},mode=max,ignore-error=true', env.IMAGE, env.SUFFIX, env.PLATFORM_PAIR) || '' }}
+          cache-from: |
+            ${{ inputs.registry-cache && format('type=registry,ref={0}:buildcache{1}-{2}', env.IMAGE, env.SUFFIX, env.PLATFORM_PAIR) || '' }}
+            ${{ inputs.reuse-layers && format('type=registry,ref={0}:{1}', env.IMAGE, needs.version.outputs.latest) || '' }}
+          cache-to: |
+            ${{ inputs.registry-cache && format('type=registry,ref={0}:buildcache{1}-{2},mode=max,ignore-error=true', env.IMAGE, env.SUFFIX, env.PLATFORM_PAIR) || '' }}
+            ${{ inputs.reuse-layers && 'type=inline' || '' }}
           hide-path: .gha  # it would otherwise be part of the build context
 
       - name: Export the digest
