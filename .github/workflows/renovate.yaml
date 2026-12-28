@@ -24,16 +24,22 @@ on:
         description: host and port of a ghcr.io pull-through mirror, such as mirror.example:5000. Empty pulls from ghcr.io
         type: string
         default: ''
+      app-client-id:
+        description: client ID of the Renovate GitHub App. Empty runs Renovate with the RENOVATE_TOKEN secret instead
+        type: string
+        default: ''
     secrets:
+      RENOVATE_APP_PRIVATE_KEY:
+        required: false
       RENOVATE_TOKEN:
-        required: true
+        required: false
 
 concurrency:
   group: renovate
   cancel-in-progress: false
 
 permissions:
-  contents: read  # Renovate acts through RENOVATE_TOKEN, not GITHUB_TOKEN
+  contents: read  # Renovate acts through the app token or RENOVATE_TOKEN, not GITHUB_TOKEN
 
 env:
   cache_dir: /tmp/renovate/cache/renovate/repository  # renovate's own path, pointing it elsewhere breaks container perms
@@ -60,10 +66,30 @@ jobs:
         # unreadable cache is silently treated as absent.
         run: sudo chown -R 12021:0 /tmp/renovate/
 
+      - name: mint the Renovate app token
+        id: app-token
+        if: inputs.app-client-id != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          # Without an owner the token reaches only this repo.
+          owner: ${{ github.repository_owner }}  # zizmor: ignore[github-app] Renovate reads presets and dependencies in the owner's other repos
+          # The permissions Renovate's docs list for a GitHub App.
+          permission-administration: read
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-members: read
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+          permission-workflows: write
+
       - uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a  # v48.0.4
         with:
-          # A dedicated PAT: GITHUB_TOKEN cannot open PRs that re-trigger workflows, and lacks the scope.
-          token: ${{ secrets.RENOVATE_TOKEN }}
+          # Not GITHUB_TOKEN: a PR it opens triggers no workflows, and it reaches no other repo.
+          token: ${{ steps.app-token.outputs.token || secrets.RENOVATE_TOKEN }}
           # The action appends its default version only to an image without a colon. A mirror host has one
           # before its port, so the mirrored image carries its own tag, or Docker pulls latest.
           renovate-image: ${{ inputs.image-mirror && format('{0}/renovatebot/renovate:45', inputs.image-mirror) || 'ghcr.io/renovatebot/renovate' }}

@@ -22,7 +22,7 @@ jobs:
   renovate:
     uses: pontiki-ab/gha/.github/workflows/renovate.yaml@v2
     permissions:
-      contents: read # Renovate uses RENOVATE_TOKEN, not GITHUB_TOKEN
+      contents: read # Renovate uses the app token, not GITHUB_TOKEN
     with:
       log-level: ${{ inputs.logLevel || 'info' }}
       dry-run: ${{ inputs.dryRun || false }}
@@ -30,6 +30,7 @@ jobs:
       # The mirror runs in the cluster, so only an offgrid- runner set reaches it. A hosted label in
       # AMD64_RUNNER pulls from ghcr.io.
       image-mirror: ${{ startsWith(vars.AMD64_RUNNER, 'offgrid-') && vars.RENOVATE_IMAGE_MIRROR || '' }}
+      app-client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
       __ALLOWED_COMMANDS__
     secrets:
-      RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+      RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}

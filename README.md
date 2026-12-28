@@ -268,8 +268,9 @@ jobs:
     with:
       tag: ${{ needs.build-push.outputs.version }}
       values-path: argo_apps/workloads/charts/myapp/values.yaml
+      app-client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
     secrets:
-      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      DEPLOY_APP_PRIVATE_KEY: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
 ```
 
 All four permissions are required; a reusable job gets only what the caller grants.
@@ -510,8 +511,12 @@ The trusted publisher on npmjs.com, under the package's Settings:
 
 Bumps an image tag in a GitOps repo's `values.yaml`, opens a PR, arms auto-merge. GitHub sometimes
 leaves an armed PR open after its checks pass, so the job watches the PR for 2 minutes and merges it
-outright once it is clean. Caller example above. Needs a `DEPLOY_TOKEN` secret with write access to
-the target repo.
+outright once it is clean. Caller example above.
+
+The job acts as the GitHub App `pontiki-deploy`. It mints a token for the target repo from the app's
+client ID and the secret `DEPLOY_APP_PRIVATE_KEY`. The org variable `DEPLOY_APP_CLIENT_ID` holds the
+client ID. A caller without `app-client-id` uses the `DEPLOY_TOKEN` secret instead, a token with
+write access to the target repo.
 
 The bump matches `"ghcr.io/<any owner>/<repo name>:<tag>"` and the Renovate comment
 `depName=ghcr.io/<any owner>/<repo name>`, and writes the caller's own owner into both. So the first
@@ -523,6 +528,7 @@ release after a repo moves from `yama6a` to `pontiki-ab` also moves the image pa
 | `values-path` | required; one path per line bumps several charts in one PR |
 | `target-repo` | `pontiki-ab/offgrid-private`; the deploy PR targets its `main` branch |
 | `runner` | empty, which runs on the GitHub-hosted `ubuntu-26.04-arm`. Else a `runs-on` label, such as a self-hosted runner set |
+| `app-client-id` | empty, which deploys with `DEPLOY_TOKEN`. Else the client ID of the deploy app |
 
 ### `renovate.yaml`
 
@@ -560,12 +566,16 @@ jobs:
       # allowed-commands: '["^find \. -name Chart\.lock -exec sed -i "]'
       runner: ${{ vars.AMD64_RUNNER }}
       image-mirror: ${{ startsWith(vars.AMD64_RUNNER, 'offgrid-') && vars.RENOVATE_IMAGE_MIRROR || '' }}
+      app-client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
     secrets:
-      RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+      RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
 ```
 
-`RENOVATE_TOKEN` is a PAT: `GITHUB_TOKEN` cannot open PRs that trigger workflows, and a merge it
-performs triggers no push workflows either.
+Renovate acts as the GitHub App `pontiki-renovate`. The job mints a token for all repos of the
+caller's owner, from the org variable `RENOVATE_APP_CLIENT_ID` and the secret
+`RENOVATE_APP_PRIVATE_KEY`. A caller without `app-client-id` uses the `RENOVATE_TOKEN` secret, a
+personal access token. `GITHUB_TOKEN` does not work: a PR it opens triggers no workflows, and a
+merge it performs triggers no push workflows either.
 
 Nothing here reviews a `dep-major` or `dep-swap` PR. The weekly `renovate-sweep` session of the
 claudetainer chart in offgrid-private researches each one and merges it when nothing this repo

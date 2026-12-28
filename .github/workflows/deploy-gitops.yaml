@@ -19,15 +19,21 @@ on:
         description: runs-on label, such as a self-hosted runner set. Empty uses the GitHub-hosted ubuntu-26.04-arm
         type: string
         default: ''
+      app-client-id:
+        description: client ID of the deploy GitHub App. Empty deploys with the DEPLOY_TOKEN secret instead
+        type: string
+        default: ''
     secrets:
+      DEPLOY_APP_PRIVATE_KEY:
+        required: false
       DEPLOY_TOKEN:
-        required: true
+        required: false
 
 jobs:
   deploy:
     runs-on: ${{ inputs.runner || 'ubuntu-26.04-arm' }}
     timeout-minutes: 10  # it waits at most 2 minutes for the target's CI, so this is just a hang guard
-    permissions: {}  # nothing from the caller repo is needed; DEPLOY_TOKEN carries the rights
+    permissions: {}  # nothing from the caller repo is needed; the app token or DEPLOY_TOKEN carries the rights
     env:
       IMAGE: ghcr.io/${{ github.repository }}
       TAG: ${{ inputs.tag }}
@@ -46,11 +52,30 @@ jobs:
           sparse-checkout: scripts/retry.sh
           sparse-checkout-cone-mode: false
 
+      - name: Split the target repo
+        id: target
+        if: inputs.app-client-id != ''
+        run: |
+          echo "owner=${TARGET%%/*}" >> "$GITHUB_OUTPUT"
+          echo "name=${TARGET#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Mint the deploy app token
+        id: app-token
+        if: inputs.app-client-id != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
+          owner: ${{ steps.target.outputs.owner }}
+          repositories: ${{ steps.target.outputs.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Bump the image tag in the GitOps repo
         env:
           # Not GITHUB_TOKEN: it cannot reach another repo at all, and a PR opened with it gets no CI
           # run, so the merge below would never be armed.
-          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.DEPLOY_TOKEN }}
         run: |
           set -euo pipefail
           source .gha/scripts/retry.sh
