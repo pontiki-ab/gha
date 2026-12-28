@@ -132,9 +132,9 @@ jobs:
             fi
             tags+=" ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}${SUFFIX} ${BASH_REMATCH[1]}${SUFFIX}"
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "latest=${latest#-}" >> "$GITHUB_OUTPUT"
           {
+            echo "version=$VERSION"
+            echo "latest=${latest#-}"
             echo 'build-args<<EOF'
             echo "VERSION=${VERSION}"  # first, so a VERSION in the caller's build-args wins
             echo "COMMIT=${GITHUB_SHA}"

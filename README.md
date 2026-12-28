@@ -293,7 +293,7 @@ All four permissions are required; a reusable job gets only what the caller gran
 | `build-command` | none; runs on the runner before the build, with the tools `toolchain` picks |
 | `toolchain` | `node`; Node from `.nvmrc`. `go` gives Go from `go.mod` and go-ci's caches, read-only |
 | `runner` | empty, which runs on the GitHub-hosted `ubuntu-latest`. Else a `runs-on` label, such as a self-hosted runner set. A `go` caller passes the `runner` of its go-ci |
-| `build-args` | none; newline `KEY=VALUE`. The workflow adds `VERSION=<release version>`, `COMMIT=<full commit sha>` `BUILD_TIME=<RFC 3339 UTC>` and `BUILD_WEEK=<ISO week>`, such as `2026-W53`, before them, so a line with the same key here wins |
+| `build-args` | none; newline `KEY=VALUE`. The workflow adds `VERSION=<release version>`, `COMMIT=<full commit sha>`, `BUILD_TIME=<RFC 3339 UTC>` and `BUILD_WEEK=<ISO week>`, such as `2026-W53`, before them, so a line with the same key here wins |
 | `version` | none; use this string instead of the integer counter |
 | `create-release` | `true`; `false` when the caller publishes more artifacts and tags itself |
 | `moving-tags` | `false`; `true` also tags `1.2` and `1` for version `1.2.3` |
