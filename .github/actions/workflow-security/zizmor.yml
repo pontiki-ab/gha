@@ -4,7 +4,6 @@ rules:
   unpinned-uses:
     config:
       policies:
-        "pontiki-ab/gha/*": ref-pin  # callers may use @v2 until Renovate pins them to a digest
         "*": hash-pin
   self-repository:
     disable: true

@@ -2,16 +2,23 @@
 
 Shared GitHub Actions workflows, composite actions and Renovate presets for pontiki-ab and
 yama6a repos.
-Write every `uses:` as `@v2`. Renovate then pins it to a digest. How the repos themselves are set up is in
+Pin every `uses:` to the digest of the newest `v2.<n>.0` tag, with the tag as a comment, such as
+`@5aab2e6... # v2.5.0`. Never write `@v2`. How the repos themselves are set up is in
 [ORG_CONVENTIONS.md](ORG_CONVENTIONS.md).
 
 ## Versions
 
-Every merge to main gets a tag `v2.<n>.0` through `move-v2.yaml`, and the `v2` tag moves to it.
-Renovate pins each caller's `@v2` to the digest of the newest `v2.<n>.0`, for example
-`@3f2c1d0... # v2.4.0`. Each later tag reaches the caller as a digest update in the non-major group,
-which auto-merges once CI passes. Renovate ignores `v2` alone, because the Renovate preset reads
-only tags with a minor and a patch.
+Every merge to main gets a tag `v2.<n>.0` through `move-v2.yaml`. A caller pins the digest of that
+tag and names the tag in a comment, for example `@5aab2e6... # v2.5.0`. Each later tag reaches the
+caller as a digest update in the non-major group, which auto-merges once CI passes. The `v2` tag
+also moves to each release, for callers that still name it. Renovate ignores `v2` alone, because the
+Renovate preset reads only tags with a minor and a patch.
+
+Get the digest of the newest tag:
+
+```bash
+git ls-remote --tags https://github.com/pontiki-ab/gha.git 'refs/tags/v2.*' | sort -t/ -k3 -V | tail -1
+```
 
 A change that breaks a caller starts the next major, `v3`. A change breaks a caller when it:
 
@@ -24,7 +31,7 @@ because nothing forces the callers off it. Put the breaking change in the next m
 
 1. Freeze `v2` at its last commit.
 2. Let the tag workflow move `v3` instead.
-3. Move every repo to `@v3` in the same round.
+3. Move every repo to a `v3.<n>.0` digest in the same round.
 
 Do not start a major for a change that breaks nothing.
 
@@ -44,7 +51,7 @@ the canonical `.golangci.yaml` from this repo, `actions/validate-renovate-config
 ```yaml
 jobs:
   go:
-    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 ```
 
 The `check` mode never uses `-race`. Every Go repo runs the race tests weekly through `race.yaml` below. A
@@ -87,7 +94,7 @@ permissions:
   contents: read
 jobs:
   go:
-    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       mode: warm-cache
 ```
@@ -105,7 +112,7 @@ permissions:
   contents: read
 jobs:
   go:
-    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       mode: race
 ```
@@ -165,7 +172,7 @@ longer reports as high or critical produces a warning, so the entries get cleane
 ```yaml
 jobs:
   node:
-    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     # with:
     #   working-directory: web
     #   build-env: |
@@ -193,7 +200,7 @@ can change freely.
 ```yaml
 jobs:
   php:
-    uses: pontiki-ab/gha/.github/workflows/php-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/php-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     # with:
     #   php-versions: '["8.4", "8.5"]'
     #   extensions: gd, imagick
@@ -215,7 +222,7 @@ Required check is the gate job, `e2e / e2e`. Shards are not required, so `shards
 ```yaml
 jobs:
   node:
-    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       build-env: |
         NEXT_PUBLIC_USE_MOCK_DATA=true
@@ -225,7 +232,7 @@ jobs:
         !.next/standalone
   e2e:
     needs: node
-    uses: pontiki-ab/gha/.github/workflows/playwright-e2e.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/playwright-e2e.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       shards: '[1, 2]'
 ```
@@ -257,14 +264,14 @@ permissions:
 
 jobs:
   build-push:
-    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       dockerfile: .build/Dockerfile
 
   deploy:
     needs: build-push
     permissions: {}
-    uses: pontiki-ab/gha/.github/workflows/deploy-gitops.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/deploy-gitops.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       tag: ${{ needs.build-push.outputs.version }}
       values-path: argo_apps/workloads/charts/myapp/values.yaml
@@ -300,7 +307,7 @@ on every release.
 ```yaml
 jobs:
   build-push:
-    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       dockerfile: .build/Dockerfile
       runner: ubuntu-26.04-arm
@@ -341,7 +348,7 @@ checks change with it.
 ```yaml
 jobs:
   docker:
-    uses: pontiki-ab/gha/.github/workflows/docker-build-check.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-check.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       dockerfile: .build/Dockerfile
       smoke-test: docker run --rm "$IMAGE" --version
@@ -370,7 +377,7 @@ such as `next build`, ships the same ID in both.
 ```yaml
 jobs:
   build-push:
-    uses: pontiki-ab/gha/.github/workflows/docker-build-release-multiarch.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release-multiarch.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       runner: ${{ vars.AMD64_RUNNER }}
       build-command: npm ci && npm run build
@@ -416,7 +423,7 @@ permissions:
 
 jobs:
   release:
-    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       tag-prefix: v  # a Go module or a chart; a PHP library leaves it out
 ```
@@ -433,7 +440,7 @@ build leaves no release behind. A Helm-chart repo does the same, as the
 ```yaml
 jobs:
   version:
-    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       create-release: false
 
@@ -488,7 +495,7 @@ permissions:
 
 jobs:
   release:
-    uses: pontiki-ab/gha/.github/workflows/npm-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/npm-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 ```
 
 The trusted publisher on npmjs.com, under the package's Settings:
@@ -557,7 +564,7 @@ on:
 
 jobs:
   renovate:
-    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     permissions:
       contents: read
     with:
@@ -636,7 +643,7 @@ Pinned shellcheck and shfmt, from `install.sh`, then `shfmt -d -i 2 -ci -bn -sr`
 the repo's `.shellcheckrc`.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/shell-checks@v2
+- uses: pontiki-ab/gha/.github/actions/shell-checks@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   # with:
   #   paths: lib/shell/*.sh   # default discovers *.sh and bash-shebang files
 ```
@@ -648,7 +655,7 @@ pinned actionlint, which shellchecks the `run:` blocks with the shellcheck of
 `actions/shell-checks`, then `actions/workflow-security`. No inputs.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/yaml-checks@v2
+- uses: pontiki-ab/gha/.github/actions/yaml-checks@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 ```
 
 ### `actions/golangci-lint`
@@ -657,7 +664,7 @@ Installs the pinned golangci-lint into `/usr/local/bin` and runs nothing. go-ci 
 that cannot use go-ci uses it too, so its lint runs the same version. No inputs.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/golangci-lint@v2
+- uses: pontiki-ab/gha/.github/actions/golangci-lint@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 - run: make ci
 ```
 
@@ -669,7 +676,7 @@ minute, the action skips the lint with a warning, so a GitHub outage does not st
 finding still fails the step.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/hadolint@v2
+- uses: pontiki-ab/gha/.github/actions/hadolint@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   # with:
   #   dockerfiles: .build/Dockerfile   # default discovers Dockerfile* recursively
 ```
@@ -700,7 +707,7 @@ after it. In a `run: |` block a `#` line is shell, not YAML, so the comment goes
 config is shared and a repo cannot override it.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/workflow-security@v2
+- uses: pontiki-ab/gha/.github/actions/workflow-security@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 ```
 
 ### `actions/yq`
@@ -709,7 +716,7 @@ Installs the pinned mikefarah yq into `/usr/local/bin`. Ubuntu's `yq` package is
 go-ci and `actions/workflow-security` use it. No inputs.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/yq@v2
+- uses: pontiki-ab/gha/.github/actions/yq@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 ```
 
 ### `actions/kubeconform`
@@ -718,7 +725,7 @@ Pinned kubeconform. With `paths` it validates them; without, it only installs an
 resolved flags as `KUBECONFORM_ARGS` for a caller that pipes rendered YAML in.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/kubeconform@v2
+- uses: pontiki-ab/gha/.github/actions/kubeconform@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   with:
     paths: lib/k8s/*.yaml
 ```
@@ -739,7 +746,7 @@ with `--api-versions monitoring.coreos.com/v1`, so templates gated on the promet
 CRDs render too.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/helm-chart-checks@v2
+- uses: pontiki-ab/gha/.github/actions/helm-chart-checks@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   with:
     charts: |
       lib/helm/pg-cluster
@@ -771,7 +778,7 @@ needs:
 ```yaml
 jobs:
   version:
-    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       tag-prefix: v
       create-release: false
@@ -779,7 +786,7 @@ jobs:
   image:
     needs: version
     if: needs.version.outputs.tag != ''
-    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
     with:
       dockerfile: .build/Dockerfile
       version: ${{ needs.version.outputs.tag }}
@@ -795,11 +802,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: pontiki-ab/gha/.github/actions/helm-chart-release@v2
+      - uses: pontiki-ab/gha/.github/actions/helm-chart-release@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
         with:
           chart: charts/myapp
           version: ${{ needs.version.outputs.tag }}
-      - uses: pontiki-ab/gha/.github/actions/gh-release@v2
+      - uses: pontiki-ab/gha/.github/actions/gh-release@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
         with:
           tag: ${{ needs.version.outputs.tag }}
           target: ${{ github.sha }}
@@ -820,7 +827,7 @@ Any other error fails at once. Needs `docker/setup-buildx-action` first. The sha
 workflows build through it.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/docker-build@v2
+- uses: pontiki-ab/gha/.github/actions/docker-build@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   with:
     platforms: linux/amd64,linux/arm64
     push: true
@@ -850,7 +857,7 @@ exists after all, it uploads only the missing files. The shared release workflow
 The release goes to the repo the workflow runs in, with `github.token` and the tag as its title.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/gh-release@v2
+- uses: pontiki-ab/gha/.github/actions/gh-release@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   with:
     tag: ${{ needs.version.outputs.tag }}
     target: ${{ github.sha }}
@@ -895,10 +902,10 @@ jobs:
     name: release label
     runs-on: ubuntu-26.04-arm
     steps:
-      - uses: pontiki-ab/gha/.github/actions/release-label@v2
+      - uses: pontiki-ab/gha/.github/actions/release-label@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 
   go:
-    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
 ```
 
 ### `actions/validate-renovate-config`
@@ -918,7 +925,7 @@ that folder until the job ends. The runner reads the action's `action.yaml` agai
 step of `actions/setup-node`, and fails the job when the file is gone.
 
 ```yaml
-- uses: pontiki-ab/gha/.github/actions/validate-renovate-config@v2
+- uses: pontiki-ab/gha/.github/actions/validate-renovate-config@5aab2e63c9fa8d52cd93461400c4c547704fd6ba # v2.5.0
   # with:
   #   config-file: renovate.json5   # default auto-discovers, see below
   #   extra-paths: |                # globs that also trigger the validation

@@ -65,6 +65,13 @@ show() {
   printf '\n'
 }
 
+# The digest of the newest v2.<n>.0 tag and the tag, as a pinned uses: writes them.
+newest_pin() {
+  git ls-remote --tags "https://github.com/$ORG/gha.git" 'refs/tags/v2.*.*' \
+    | sed -nE 's|^([0-9a-f]{40})\trefs/tags/(v2\.[0-9]+\.[0-9]+)$|\1 # \2|p' \
+    | sort -t'#' -k2 -V | tail -n 1
+}
+
 render() {
   local allowed=$1
   case $allowed in
@@ -85,9 +92,9 @@ render() {
 current() {
   local repo=$1 branch=$2
   # A failed gh api still writes the error body to stdout, so drop it rather than parse it.
-  # Renovate pins the template's @v2 to a digest, so a pinned caller still matches the template.
+  # Renovate bumps the pin with each gha tag, so any pinned v2 tag still matches the template.
   gh api "repos/$repo/contents/$FILE?ref=$branch" --jq '.content' 2> /dev/null | base64 -d \
-    | sed -E 's|(pontiki-ab/gha/[^ @]+)@[0-9a-f]{40} # v2(\.[0-9]+)*$|\1@v2|' || true
+    | sed -E 's|(pontiki-ab/gha/[^ @]+)@[0-9a-f]{40} # v2\.[0-9]+\.[0-9]+$|\1@__GHA_PIN__|' || true
 }
 
 apply_repo() {
@@ -99,7 +106,7 @@ apply_repo() {
   fi
   printf '== %s\n' "$repo"
   if [[ $MODE == dry-run ]]; then
-    printf '%s\n' "$rendered"
+    printf '%s\n' "${rendered//__GHA_PIN__/$PIN}"
     show api -X DELETE "repos/$repo/git/refs/heads/$HEAD_BRANCH"
     show api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$HEAD_BRANCH" -f "sha=<$branch>"
     show api -X PUT "repos/$repo/contents/$FILE" -f "branch=$HEAD_BRANCH" -f "message=$TITLE" -f 'content=<base64>' -f 'sha=<current>'
@@ -114,7 +121,7 @@ apply_repo() {
   gh api -X PUT "repos/$repo/contents/$FILE" \
     -f "branch=$HEAD_BRANCH" \
     -f "message=$TITLE" \
-    -f "content=$(printf '%s\n' "$rendered" | base64 | tr -d '\n')" \
+    -f "content=$(printf '%s\n' "${rendered//__GHA_PIN__/$PIN}" | base64 | tr -d '\n')" \
     -f "sha=$file_sha" > /dev/null
   gh pr create --repo "$repo" --base "$branch" --head "$HEAD_BRANCH" \
     --title "$TITLE" --body ''
@@ -144,6 +151,12 @@ case ${1-} in
     exit 2
     ;;
 esac
+
+PIN=$(newest_pin)
+if [[ -z $PIN ]]; then
+  echo 'no v2.<n>.<n> tag found in gha' >&2
+  exit 1
+fi
 
 failed=0
 while IFS='|' read -r repo branch allowed; do
