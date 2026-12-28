@@ -38,8 +38,8 @@ sparfyren-admin-fe          | false | node / node
 sparfyren-api               | false | go / go
 sparfyren-backfill          | false |
 sparfyren-fe                | false | node / node,e2e / e2e
-tales-corpus                | false |
-tales-ingest                | false |
+tales-corpus                | false | go / go
+tales-ingest                | false | ci
 talos-raspberry-pi5-cluster | false | shell,yaml
 '
 
