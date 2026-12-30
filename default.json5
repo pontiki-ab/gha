@@ -56,6 +56,8 @@
       // So a moving tag cannot swap an action's code under us.
       "description": "pin github action refs to digests",
       "matchManagers": ["github-actions"],
+      // A tool version such as setup-helm's `version:` input has no digest to pin. Trying fails the whole branch.
+      "matchDepTypes": ["!uses-with"],
       "pinDigests": true
     },
     {
