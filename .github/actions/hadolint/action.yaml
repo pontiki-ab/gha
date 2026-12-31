@@ -19,7 +19,7 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         RETRY_SH: ${{ github.action_path }}/../../../scripts/retry.sh
-        HADOLINT_VERSION: v2.19.0  # renovate.json5 bumps this
+        HADOLINT_VERSION: v2.20.0  # renovate.json5 bumps this
       run: |
         set -euo pipefail
         if command -v hadolint > /dev/null && [ "$(hadolint --version | awk '{print $NF}')" = "${HADOLINT_VERSION#v}" ]; then
