@@ -12,6 +12,7 @@ PROPERTY=required-checks
 REPOS='
 alerts-api                  | false | go / go
 alerts-fe                   | false | node / node
+aptus-calendar-sync         | false |
 arc-runner                  | false | docker / docker,yaml
 bolan-admin-fe              | false | node / node
 bolan-api                   | false | go / go
