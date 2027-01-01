@@ -97,6 +97,10 @@ jobs:
           image_re="ghcr\.io/[^/\"]+/${name//./\\.}"
           while IFS= read -r values_file; do
             [ -n "$values_file" ] || continue
+            if [ ! -f "$values_file" ]; then
+              echo "::error::$values_file is not in ${TARGET}. For a new app, merge its chart, then rerun this job"
+              exit 1
+            fi
             sed -i -E \
               -e "s|\"${image_re}:[^\"]*\"|\"${IMAGE}:${TAG}\"|g" \
               -e "s#depName=${image_re}([^A-Za-z0-9._/-]|\$)#depName=${IMAGE}\1#g" \
@@ -105,11 +109,20 @@ jobs:
             # Without this, a chart move would report a successful deploy while the cluster kept the old
             # image, which looks identical to a healthy deploy from the outside. The grep catches a file
             # where only the depName changed.
-            if git diff --quiet -- "$values_file" || ! grep -qF "\"${IMAGE}:${TAG}\"" "$values_file"; then
-              echo "::error::nothing in $values_file pointed at ghcr.io/<any owner>/${name} (already ${IMAGE}:${TAG}, or the chart moved)"
+            if ! grep -qF "\"${IMAGE}:${TAG}\"" "$values_file"; then
+              echo "::error::nothing in $values_file pointed at ghcr.io/<any owner>/${name} (the chart moved)"
               exit 1
             fi
+            # A new app's chart ships with the first release tag, and a rerun meets the tag the merged
+            # deploy PR wrote. Both already deploy this tag.
+            if git diff --quiet -- "$values_file"; then
+              echo "::notice::$values_file already deploys ${IMAGE}:${TAG}"
+            fi
           done <<< "$VALUES"
+
+          if git diff --quiet; then
+            exit 0
+          fi
 
           git commit -qam "Deploy ${name}:${TAG}"
           git push -q --force origin "$branch"  # force so re-running a failed deploy is idempotent
